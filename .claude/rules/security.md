@@ -10,7 +10,10 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
   - **Implications:**
     - API code never receives, stores or logs plaintext group content (cards, threads, reactions, availability, dates, recommendations).
     - Every rule about group content is enforced in the clients, because the server only sees ciphertext.
-    - Group membership and permission checks live in NestJS guards, never repeated ad hoc in controllers or services.
+
+- **From decision:** Group membership and permission checks live in NestJS guards (`project-decisions.md`).
+  - **Implications:**
+    - The `security-reviewer` agent flags membership or permission checks in controllers or services, and routes on group data without a guard.
 
 - **From decision:** The server never holds group keys; the planning agent is the only, transient exception (`project-decisions.md`).
   - **Implications:**
