@@ -32,12 +32,30 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 
 - **From decision:** Secrets are never in the repo (`project-decisions.md`).
   - **Implications:**
-    - Secrets are kept out by three layers: the deny rules in `.claude/settings.json`, `.gitignore` (every `.env*` except `.env.example`), and gitleaks (added in step 3).
-    - The deny rules list env file names explicitly (`.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.staging`, `.env.test`), so any new env file name must be added to the list for Read, Edit and Bash.
+    - Secrets are kept out of Claude Code and the repo by four layers: the `PreToolUse` hook `.claude/hooks/block-env-files.mjs` (blocks file tools on any `.env*` file except `.env.example`), the deny rules in `.claude/settings.json` (env files, signing keys, `~/.aws`, `~/.ssh`), `.gitignore` (`.env` and `.env.*` except `.env.example`), and gitleaks (planned).
+    - The deny rules list env file names explicitly (`.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.staging`, `.env.test`). For file tools they are a second layer behind the hook; for Bash they are the only one, so a new env file name must be added to the Bash patterns.
     - The Read and Edit deny rules don't cover shell commands; the Bash deny patterns catch only the obvious cases (such as `cat .env`), so never read env files through the shell either.
+    - Restart Claude Code after changing `.claude/settings.json`, because new deny rules did not apply to an already running session when we tested them.
     - New environment variables go into `.env.example` with placeholder values, and nothing secret goes behind the `EXPO_PUBLIC_` prefix, which is inlined into the app bundle.
 
 - **From decision:** Hosting is serverless on AWS with no NAT Gateway; infrastructure is code with AWS CDK (`project-decisions.md`).
   - **Implications:**
     - IAM grants in `infra/` are least privilege: no `*` actions or resources without a stated reason.
     - A new outbound destination (a third-party API, SDK, analytics service or CDN) needs the user's OK first.
+
+## Accepted risks
+
+- **Decision:** The Claude Code guardrails keep the gaps listed below; they are not closed for now.
+  - **Why:** Closing them costs more (a sandbox for every shell command, home-wide rules, a test suite for tooling) than the risk is worth while local env files hold only development values.
+  - **Implications:**
+    - Bash can still read env and key files despite the deny rules and the hook.
+    - Against that, the real protection is that local `.env` files hold only development values, real credentials live only in AWS (SSO, SSM Parameter Store or Secrets Manager), `.gitignore` keeps env files out of commits, and gitleaks (planned) catches the rest.
+    - The env hook sees only a tool's arguments, so a Grep or Glob over a whole directory depends on the tool skipping hidden and gitignored files.
+    - That case was not tested live, because the Grep and Glob tools weren't available in the test session; only the hook's unit tests cover the argument checks.
+    - Glob patterns are blocked only when a path segment literally starts with `.env`, so a pattern like `.e*` can list env file names, but not their contents.
+    - The signing-key deny rules (`**/*.pem` and the rest) cover only the repo, because Claude Code asks before reading outside the project and `~/.aws` and `~/.ssh` are denied.
+    - The reviewer agents' read-only command list is an instruction only, because the agent `tools:` frontmatter can't restrict Bash commands.
+    - Skipping `eslint.config.*` and `.claude/hooks/` in the lint hook only delays their execution: the next lint runs an edited ESLint config, and an edited hook runs on its next matching tool call, so review changes to these files before continuing.
+    - The lint hook still lints a symlink inside the project that points outside it.
+    - The lint hook lets an edit through unlinted if its input is malformed.
+    - The lint hook has no tests.
