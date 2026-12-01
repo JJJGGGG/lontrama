@@ -2,6 +2,8 @@
 paths:
   - "apps/*/src/**"
   - "packages/*/src/**"
+  - "apps/mobile/app/**"
+  - "infra/**/*.ts"
 ---
 # Code style
 
