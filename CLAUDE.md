@@ -61,6 +61,8 @@ Not skippable, for every commit:
   - IAM in `infra/`
   - the planning agent
   - the handling of links or user content
+  - Claude Code configuration: `.claude/settings.json`, `.claude/hooks/`, `.claude/agents/`
+  - `.gitignore`
 
 ## Docs and decisions
 
