@@ -61,8 +61,8 @@ Not skippable, for every commit:
   - IAM in `infra/`
   - the planning agent
   - the handling of links or user content
-  - Claude Code configuration: `.claude/settings.json`, `.claude/hooks/`, `.claude/agents/`
-  - `.gitignore`
+  - Claude Code configuration: `.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.claude/rules/`
+  - `.gitignore`, `.husky/` and the gitleaks config (`.gitleaks.toml`, `.gitleaksignore`)
 
 ## Docs and decisions
 
