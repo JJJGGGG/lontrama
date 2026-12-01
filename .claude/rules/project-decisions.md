@@ -38,6 +38,11 @@ description: Decisions that apply to the whole project (monorepo, encryption, cr
 - **Decision:** The backend is NestJS with feature modules (controller → service → repository → model), using Drizzle and Postgres. Only repository files touch the database.
   - **Why:** The same feature-first, one-direction layering as Zeogloo keeps each change inside one module and keeps services testable without a database.
 
+- **Decision:** Group membership and permission checks live in NestJS guards, never repeated ad hoc in controllers or services.
+  - **Why:** One place for access checks keeps them consistent and reviewable; checks scattered across controllers and services are easy to miss on a new route.
+  - **Implications:**
+    - Every new route on group data is covered by a guard.
+
 - **Decision:** Hosting is serverless on AWS: Lambda and API Gateway, Aurora Serverless v2 with auto-pause, and Drizzle through the RDS Data API, in us-east-1, with no NAT Gateway.
   - **Why:** It costs close to nothing while there's no traffic, and us-east-1 has every service the app needs.
   - **Implications:**

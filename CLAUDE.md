@@ -28,7 +28,9 @@ Created in later steps:
 Today:
 
 - `docs/`: longer documentation (contributing, design rationale, plans).
-- `.claude/rules/`: project decisions.
+- `.claude/rules/`: project decisions, code style and security rules.
+- `.claude/agents/`: the reviewer agents.
+- `.claude/hooks/`: the lint hook that runs after every edit.
 
 ## Architecture
 
@@ -46,8 +48,21 @@ Details: `.claude/rules/project-decisions.md`.
 
 ## Before finishing any change
 
+Not skippable, for every commit:
+
 - `npm run lint`, `npm run typecheck` and `npm test` pass, with no new warnings in files you touched.
-- Run the reviewer agents on every code commit and fix what they report (added in step 2).
+- Every code commit: run the `clean-code-reviewer` agent and fix what it reports.
+- Every commit that touches any of the following: run the `security-reviewer` agent and fix what it reports.
+  - `packages/crypto`
+  - auth
+  - group permissions (NestJS guards)
+  - code that logs request data
+  - environment variables
+  - IAM in `infra/`
+  - the planning agent
+  - the handling of links or user content
+  - Claude Code configuration: `.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.claude/rules/`
+  - `.gitignore`, `.husky/` and the gitleaks config (`.gitleaks.toml`, `.gitleaksignore`)
 
 ## Docs and decisions
 
@@ -64,5 +79,5 @@ Details: `.claude/rules/project-decisions.md`.
 - If the same check fails 3 times in a row with the same error, stop and report what you tried. Don't loop.
 - Never run `cdk deploy`, `cdk destroy` or any command that creates or deletes AWS resources without my explicit OK in this session; show `cdk diff` first.
 - Use the current stable versions. Where Zeogloo already pins a version (Expo SDK, React Native, ESLint, TypeScript, Jest, husky), use the same one.
-- Before finishing: lint, type check and tests pass with no new warnings in files you touched.
+- Before finishing: follow "Before finishing any change" above.
 - End with a summary: what you did, deviations from the plan and why, decisions you took (mark them as yours, not mine), and anything left for me to do by hand.
