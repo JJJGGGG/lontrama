@@ -18,6 +18,7 @@
 
 ## Checks
 
+- **Pre-commit hook:** husky (`.husky/pre-commit`) runs gitleaks on the staged changes and rejects commits in which gitleaks detects a secret. It needs the gitleaks binary; see `docs/security.md`.
 - **Pre-push hook:** husky (`.husky/pre-push`) runs `npm run lint`, `npm run typecheck` and `npm test` before every `git push`. `npm install` sets it up.
-- **Bypassing the hook:** in an emergency, `git push --no-verify` skips it.
+- **Bypassing the pre-push hook:** in an emergency, `git push --no-verify` skips it. Never bypass the pre-commit hook to get past a gitleaks finding; see `docs/security.md`.
 - **CI:** added in a later step; it will run the same checks on every pull request.
