@@ -2,7 +2,7 @@
 // workspace that owns it (nearest package.json), or the root config for root-level files.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 const CONFIG_NAMES = ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts'];
 
@@ -11,7 +11,7 @@ for await (const chunk of process.stdin) input += chunk;
 const projectDir = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
 const file = resolve(projectDir, JSON.parse(input).tool_input?.file_path ?? '');
 
-if (!/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file) || !isLintable(file)) process.exit(0);
+if (!/\.(c|m)?(t|j)sx?$/.test(file) || !isLintable(file)) process.exit(0);
 
 const ownerDir = findOwnerDir(file);
 // A workspace gets its own ESLint config when it gets code. Until then the root config
@@ -19,18 +19,27 @@ const ownerDir = findOwnerDir(file);
 if (!CONFIG_NAMES.some((name) => existsSync(join(ownerDir, name)))) process.exit(0);
 
 try {
-  execFileSync('npx', ['eslint', '--max-warnings', '0', '--no-warn-ignored', file], {
+  // --no-install: never download eslint from the registry if the workspace lacks it.
+  execFileSync('npx', ['--no-install', 'eslint', '--max-warnings', '0', '--no-warn-ignored', file], {
     cwd: ownerDir,
     stdio: 'pipe',
   });
 } catch (error) {
-  process.stderr.write(`${error.stdout ?? ''}${error.stderr ?? ''}`);
+  const output = `${error.stdout ?? ''}${error.stderr ?? ''}`;
+  process.stderr.write(output || `eslint could not run: ${error.message}\n`);
   process.exit(2); // exit code 2 = Claude sees the output and must fix it
 }
 
+// Linting runs the ESLint config, and the config can import any file. Skip the config
+// and the hooks themselves, so the edit that changes them doesn't execute them at once.
+// Later edits to other files still run the current config and hooks, so review changes
+// to these files before continuing.
 function isLintable(path) {
   const rel = relative(projectDir, path);
-  return !rel.startsWith('..') && !rel.split(sep).includes('node_modules');
+  const parts = rel.split(sep);
+  if (rel.startsWith('..') || parts.includes('node_modules')) return false;
+  if (/^eslint\.config\./.test(basename(path))) return false;
+  return !rel.startsWith(join('.claude', 'hooks') + sep);
 }
 
 // ESLint 9 looks for the config in the working directory, so run it from the
