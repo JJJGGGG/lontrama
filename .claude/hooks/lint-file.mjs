@@ -19,8 +19,8 @@ const ownerDir = findOwnerDir(file);
 if (!CONFIG_NAMES.some((name) => existsSync(join(ownerDir, name)))) process.exit(0);
 
 try {
-  // --no-install: never download eslint from the registry if the workspace lacks it.
-  execFileSync('npx', ['--no-install', 'eslint', '--max-warnings', '0', '--no-warn-ignored', file], {
+  // --no: never download eslint from the registry if the workspace lacks it.
+  execFileSync('npx', ['--no', '--', 'eslint', '--max-warnings', '0', '--no-warn-ignored', file], {
     cwd: ownerDir,
     stdio: 'pipe',
   });
