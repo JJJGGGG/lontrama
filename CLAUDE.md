@@ -6,11 +6,14 @@ Stack: npm workspaces monorepo. Expo (React Native) app, NestJS API with Drizzle
 
 ## Commands
 
-Added by later steps, together with the workspaces. Placeholders:
+Run from the root:
 
-- `npm run lint`: lint every workspace.
-- `npm run typecheck`: type-check every workspace.
-- `npm test`: run the tests.
+- `npm install`: install every workspace and set up the husky pre-push hook.
+- `npm run lint`: lint root-level files, then every workspace that has a `lint` script.
+- `npm run typecheck`: type-check every workspace that has a `typecheck` script.
+- `npm test`: run the tests of every workspace that has a `test` script.
+
+A workspace adds its `lint`, `typecheck` and `test` scripts when it gets code. It extends `tsconfig.base.json` and `eslint.config.base.mjs`.
 
 ## Repository map
 
@@ -43,7 +46,7 @@ Details: `.claude/rules/project-decisions.md`.
 
 ## Before finishing any change
 
-- Lint, type check and tests pass, with no new warnings in files you touched (the commands are added in a later step).
+- `npm run lint`, `npm run typecheck` and `npm test` pass, with no new warnings in files you touched.
 - Run the reviewer agents on every code commit and fix what they report (added in step 2).
 
 ## Docs and decisions

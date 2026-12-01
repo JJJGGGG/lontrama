@@ -18,4 +18,6 @@
 
 ## Checks
 
-- CI and the pre-push hook are added in a later step, together with the workspaces.
+- **Pre-push hook:** husky (`.husky/pre-push`) runs `npm run lint`, `npm run typecheck` and `npm test` before every `git push`. `npm install` sets it up.
+- **Bypassing the hook:** in an emergency, `git push --no-verify` skips it.
+- **CI:** added in a later step; it will run the same checks on every pull request.
