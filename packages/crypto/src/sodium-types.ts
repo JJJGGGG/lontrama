@@ -27,6 +27,5 @@ export interface SodiumBackend {
     secretKey: Uint8Array,
   ): Uint8Array;
   crypto_generichash(hashLength: number, message: Uint8Array, key: null): Uint8Array;
-  crypto_scalarmult_base(secretKey: Uint8Array): Uint8Array;
   memzero(buffer: Uint8Array): void;
 }

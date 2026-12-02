@@ -19,13 +19,13 @@ A workspace adds its `lint`, `typecheck` and `test` scripts when it gets code. I
 
 Created in later steps:
 
-- `apps/mobile/`: the Expo app.
 - `packages/crypto/`: the only code that imports libsodium.
 - `packages/contracts/`: zod schemas shared by the app and the API.
 - `infra/`: AWS CDK stacks.
 
 Today:
 
+- `apps/mobile/`: the Expo app (SDK 58, expo-router). See `apps/mobile/CLAUDE.md`.
 - `apps/api/`: the NestJS API on Nest 12 (ES modules, tested with Vitest). Feature modules: controller → service → repository → model. See `apps/api/CLAUDE.md`.
 - `docs/`: longer documentation (contributing, design rationale, plans).
 - `.claude/rules/`: project decisions, code style and security rules.

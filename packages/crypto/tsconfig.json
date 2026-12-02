@@ -9,6 +9,5 @@
     "esModuleInterop": true,
     "types": ["jest"]
   },
-  "include": ["src"],
-  "exclude": ["src/sodium.native.ts"]
+  "include": ["src"]
 }
