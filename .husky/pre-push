@@ -1,5 +1,6 @@
-# Same checks CI runs (added in a later step). Bypass in an emergency with
-# `git push --no-verify`; CI will still run them on the pull request.
+# Same checks CI runs (lint, typecheck, tests; see .github/workflows/ci.yml).
+# Bypass in an emergency with `git push --no-verify`; CI will still run them
+# on the pull request.
 npm run lint
 npm run typecheck
 npm test -- --silent
