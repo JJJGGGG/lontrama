@@ -43,7 +43,7 @@ const elements = [
   { type: 'config', pattern: 'src/config' },
 ];
 // Single files belong to no folder element.
-const files = [{ pattern: 'src/{main,lambda,app}.ts', category: 'entry' }];
+const files = [{ pattern: 'src/{main,lambda,app,app.module}.ts', category: 'entry' }];
 
 const ofType = (...types) => types.map((type) => ({ element: { type } }));
 const entry = { file: { categories: 'entry' } };
