@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023"],
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    // Nest's decorators. emitDecoratorMetadata stays off on purpose: esbuild can't emit it,
+    // so every constructor parameter uses an explicit @Inject(TOKEN) and tests behave like the bundle.
+    "experimentalDecorators": true,
+    "types": ["node"]
+  },
+  "include": ["src", "test", "drizzle.config.ts", "vitest.config.ts"]
+}

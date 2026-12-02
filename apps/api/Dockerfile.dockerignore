@@ -1,0 +1,12 @@
+# Read by BuildKit for apps/api/Dockerfile, with the repo root as the build context.
+**/node_modules
+**/dist
+**/coverage
+.git
+.claude
+# Secrets never go into the build context, at any depth.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
