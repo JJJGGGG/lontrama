@@ -1,0 +1,29 @@
+# gitleaks config: the default rules, one rule they lack, and a narrow
+# allowlist for the .env.example placeholders. See docs/security.md.
+
+title = "Lontrama gitleaks config"
+
+[extend]
+useDefault = true
+
+# The default rules don't look at passwords inside database URLs.
+[[rules]]
+id = "postgres-url-password"
+description = "Password in a Postgres connection URL"
+regex = '''postgres(?:ql)?://[^:/\s]+:([^@\s]+)@'''
+secretGroup = 1
+keywords = ["postgres"]
+
+# Exact placeholder values only (`change-me`, `<some-name>`), so a real secret
+# pasted into .env.example is still reported. Today the default rules don't
+# flag these values anyway; this guards against a future rule that would, and
+# covers the `change-me` password in the .env.example DATABASE_URL.
+# Not scoped with `paths`: gitleaks skips a whole file that matches an
+# allowlist path, even with condition = "AND".
+[[allowlists]]
+description = ".env.example placeholders"
+regexTarget = "secret"
+regexes = [
+  '''^change-me$''',
+  '''^<[a-z0-9-]{1,40}>$''',
+]

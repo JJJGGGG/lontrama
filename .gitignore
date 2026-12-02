@@ -19,6 +19,7 @@ apps/mobile/ios/
 .kotlin/
 *.orig.*
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
@@ -43,6 +44,15 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# credentials files: Expo/EAS local credentials, a repo-local AWS config, service-account keys.
+# Scoped paths, so a source folder named `credentials` (for example passkey code) stays tracked.
+credentials.json
+*-credentials.json
+apps/mobile/credentials/
+/credentials
+.aws/
+*service-account*.json
 
 # personal Claude Code settings (shared ones are in .claude/settings.json)
 .claude/settings.local.json

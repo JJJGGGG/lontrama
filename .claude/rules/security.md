@@ -32,7 +32,9 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 
 - **From decision:** Secrets are never in the repo (`project-decisions.md`).
   - **Implications:**
-    - Secrets are kept out of Claude Code and the repo by four layers: the `PreToolUse` hook `.claude/hooks/block-env-files.mjs` (blocks file tools on any `.env*` file except `.env.example`), the deny rules in `.claude/settings.json` (env files, signing keys, `~/.aws`, `~/.ssh`), `.gitignore` (`.env` and `.env.*` except `.env.example`), and gitleaks (planned).
+    - Secrets are kept out of Claude Code and the repo by four layers: the `PreToolUse` hook `.claude/hooks/block-env-files.mjs` (blocks file tools on any `.env*` file except `.env.example`), the deny rules in `.claude/settings.json` (env files, signing keys, `~/.aws`, `~/.ssh`), `.gitignore` (`.env` and `.env.*` except `.env.example`, signing keys, credentials files), the gitleaks pre-commit hook `.husky/pre-commit` with `.gitleaks.toml`.
+    - The pre-commit hook can be skipped with `--no-verify`, so a gitleaks job in CI and GitHub push protection (a proposed repository setting) are planned.
+    - How to install gitleaks and what to do when a secret leaks are in `docs/security.md`.
     - The deny rules list env file names explicitly (`.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.staging`, `.env.test`). For file tools they are a second layer behind the hook; for Bash they are the only one, so a new env file name must be added to the Bash patterns.
     - The Read and Edit deny rules don't cover shell commands; the Bash deny patterns catch only the obvious cases (such as `cat .env`), so never read env files through the shell either.
     - Restart Claude Code after changing `.claude/settings.json`, because new deny rules did not apply to an already running session when we tested them.
@@ -49,7 +51,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
   - **Why:** Closing them costs more (a sandbox for every shell command, home-wide rules, a test suite for tooling) than the risk is worth while local env files hold only development values.
   - **Implications:**
     - Bash can still read env and key files despite the deny rules and the hook.
-    - Against that, the real protection is that local `.env` files hold only development values, real credentials live only in AWS (SSO, SSM Parameter Store or Secrets Manager), `.gitignore` keeps env files out of commits, and gitleaks (planned) catches the rest.
+    - Against that, the real protection is that local `.env` files hold only development values, real credentials live only in AWS (SSO, SSM Parameter Store or Secrets Manager), `.gitignore` keeps env files out of commits, and the gitleaks pre-commit hook catches known token formats and high-entropy strings.
     - The env hook sees only a tool's arguments, so a Grep or Glob over a whole directory depends on the tool skipping hidden and gitignored files.
     - That case was not tested live, because the Grep and Glob tools weren't available in the test session; only the hook's unit tests cover the argument checks.
     - Glob patterns are blocked only when a path segment literally starts with `.env`, so a pattern like `.e*` can list env file names, but not their contents.
