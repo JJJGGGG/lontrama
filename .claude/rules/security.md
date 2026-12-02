@@ -46,7 +46,21 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - IAM grants in `infra/` are least privilege: no `*` actions or resources without a stated reason.
     - A new outbound destination (a third-party API, SDK, analytics service or CDN) needs the user's OK first.
 
+## Pre-release list
+
+- **Decision:** A limited database user for the app exists before beta 2, when other couples join. (user)
+  - **Why:** Until then the app can alter or drop any table.
+  - **Implications:**
+    - It needs SQL run after a deploy and its own secret, and the function's role then reads that secret instead of the master one.
+    - The `react-native-libsodium` re-evaluation below is also due before a release with real users.
+
 ## Accepted risks
+
+- **Decision:** For now the API connects to Aurora as the master user, with the secret RDS manages and rotates. (user)
+  - **Why:** A limited user needs SQL run after the deploy and a second secret, and there are no real users yet.
+  - **Implications:**
+    - A flaw in the API could change or drop the schema.
+    - It ends with the limited user in the pre-release list.
 
 - **Decision:** The Claude Code guardrails keep the gaps listed below; they are not closed for now.
   - **Why:** Closing them costs more (a sandbox for every shell command, home-wide rules, a test suite for tooling) than the risk is worth while local env files hold only development values.

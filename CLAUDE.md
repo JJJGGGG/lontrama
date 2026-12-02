@@ -12,6 +12,7 @@ Run from the root:
 - `npm run lint`: lint root-level files, then every workspace that has a `lint` script.
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
 - `npm test`: run the tests of every workspace that has a `test` script.
+- `npm run synth -w @lontrama/infra`: synthesize the CDK stack offline, with cdk-nag. `diff`, `deploy` and `destroy` talk to AWS (`docs/deploy.md`).
 
 A workspace adds its `lint`, `typecheck` and `test` scripts when it gets code. It extends `tsconfig.base.json` and `eslint.config.base.mjs`.
 
@@ -21,13 +22,13 @@ Created in later steps:
 
 - `packages/crypto/`: the only code that imports libsodium.
 - `packages/contracts/`: zod schemas shared by the app and the API.
-- `infra/`: AWS CDK stacks.
 
 Today:
 
 - `apps/mobile/`: the Expo app (SDK 58, expo-router). See `apps/mobile/CLAUDE.md`.
 - `apps/api/`: the NestJS API on Nest 12 (ES modules, tested with Vitest). Feature modules: controller → service → repository → model. See `apps/api/CLAUDE.md`.
-- `docs/`: longer documentation (contributing, design rationale, plans).
+- `infra/`: the AWS CDK app, one stack per environment. See `.claude/rules/infra.md` and `docs/deploy.md`.
+- `docs/`: longer documentation (contributing, deploying, design rationale, plans).
 - `.claude/rules/`: project decisions, code style and security rules.
 - `.claude/agents/`: the reviewer agents.
 - `.claude/hooks/`: the lint hook that runs after every edit.
