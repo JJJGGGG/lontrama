@@ -2,6 +2,7 @@ import type { SelfCheckFixtures } from '@lontrama/crypto/self-check-fixtures';
 import {
   fingerprintPasses,
   fixedEnvelopePasses,
+  randomKeysPass,
   roundTripPasses,
   wrapPasses,
   type CryptoPort,
@@ -17,6 +18,7 @@ type Step = [CheckName, () => boolean | Promise<boolean>];
 function stepsFor(crypto: CryptoPort, fixtures: SelfCheckFixtures): Step[] {
   return [
     ['ready', () => crypto.ready().then(() => true)],
+    ['random-keys', () => randomKeysPass(crypto)],
     ['round-trip', () => roundTripPasses(crypto)],
     ['wrap', () => wrapPasses(crypto)],
     ['fingerprint', () => fingerprintPasses(crypto, fixtures.fingerprint)],

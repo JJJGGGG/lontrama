@@ -1,6 +1,6 @@
 import type { Fingerprint, GroupKey, PublicKey, UserKeyPair } from '@lontrama/crypto';
 import type { SelfCheckFixtures } from '@lontrama/crypto/self-check-fixtures';
-import { sameBytes } from './model';
+import { isAllZeros, sameBytes } from './model';
 
 /** The @lontrama/crypto functions the checks use, passed in so tests don't load libsodium. */
 export interface CryptoPort {
@@ -21,6 +21,25 @@ const PROBE = 'lontrama self-check';
 
 function decryptsTo(crypto: CryptoPort, key: GroupKey, envelope: Uint8Array, expected: string): boolean {
   return new TextDecoder().decode(crypto.decrypt(key, envelope)) === expected;
+}
+
+function areDistinctNonZero(first: Uint8Array, second: Uint8Array): boolean {
+  return !sameBytes(first, second) && !isAllZeros(first) && !isAllZeros(second);
+}
+
+/** Catches a random generator that is stuck or silent; it says nothing about the quality of the randomness. */
+export function randomKeysPass(crypto: CryptoPort): boolean {
+  const first = crypto.generateGroupKey();
+  try {
+    const second = crypto.generateGroupKey();
+    try {
+      return areDistinctNonZero(first, second);
+    } finally {
+      crypto.wipe(second);
+    }
+  } finally {
+    crypto.wipe(first);
+  }
 }
 
 export function roundTripPasses(crypto: CryptoPort): boolean {

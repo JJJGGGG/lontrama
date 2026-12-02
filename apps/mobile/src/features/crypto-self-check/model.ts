@@ -1,4 +1,4 @@
-export type CheckName = 'ready' | 'round-trip' | 'wrap' | 'fingerprint' | 'fixed-envelope';
+export type CheckName = 'ready' | 'random-keys' | 'round-trip' | 'wrap' | 'fingerprint' | 'fixed-envelope';
 
 export type SelfCheckResult = { ok: true } | { ok: false; check: CheckName; errorClass: string };
 
@@ -11,6 +11,10 @@ export function errorClassOf(error: unknown): string {
 /** Not constant-time: only for the self-check's own throwaway and test values. */
 export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   return a.length === b.length && a.every((byte, i) => byte === b[i]);
+}
+
+export function isAllZeros(bytes: Uint8Array): boolean {
+  return bytes.every((byte) => byte === 0);
 }
 
 export type SelfCheckView = 'running' | 'ok' | 'failed';
