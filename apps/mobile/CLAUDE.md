@@ -14,14 +14,14 @@ Native modules (`react-native-libsodium`, `expo-secure-store`) mean **Expo Go do
 
 ## API URL
 
-`EXPO_PUBLIC_API_URL` goes in the **root** `.env` (see `.env.example`). `metro.config.js` copies only `EXPO_PUBLIC_*` entries from it, and `src/config/env.ts` validates it at startup; the app shows a configuration error if it is missing or invalid. Restart Metro with `npx expo start --clear` after changing it, because the value is inlined into the bundle.
+`EXPO_PUBLIC_API_URL` goes in the **root** `.env` (see `.env.example`). `metro.config.js` copies only `EXPO_PUBLIC_*` entries from it, and `src/config/env.ts` validates it; the root layout (added in a later commit of this branch) shows a configuration error if it is missing or invalid. Restart Metro with `npx expo start --clear` after changing it, because the value is inlined into the bundle.
 
 | Where the app runs | `EXPO_PUBLIC_API_URL` |
 | --- | --- |
 | Android emulator | `http://10.0.2.2:3000` (the emulator's alias for the host's localhost) |
 | Physical device on the same network | `http://<your computer's LAN IP>:3000` |
 
-For a physical device the phone must be on the same network as the computer. If the computer's firewall blocks port 3000, allow it only on a trusted private network and close it afterwards: the dev API runs next to the local Postgres, which uses placeholder credentials. `http:` URLs are accepted only in development builds; a release build needs an `https:` URL. (The validation in `src/config/env.ts` lands in the next commit of this branch.) Never put a secret behind `EXPO_PUBLIC_`: it ends up in the app bundle.
+For a physical device the phone must be on the same network as the computer. If the computer's firewall blocks port 3000, allow it only on a trusted private network and close it afterwards: the dev API runs next to the local Postgres, which uses placeholder credentials. `http:` URLs are accepted only in development builds; a release build needs an `https:` URL. Never put a secret behind `EXPO_PUBLIC_`: it ends up in the app bundle.
 
 ## Architecture
 
