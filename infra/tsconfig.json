@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    // Node runs these files directly, by stripping the types: imports name the .ts file, and
+    // syntax that needs compiling (enums, parameter properties) is rejected.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowJs": true
+  },
+  "include": ["bin", "lib", "test", "scripts", "vitest.config.ts"]
+}
