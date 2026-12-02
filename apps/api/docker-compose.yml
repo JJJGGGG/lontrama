@@ -6,7 +6,7 @@ services:
     # turns out not to support Aurora 17, drop this to 16 (.claude/rules/api-architecture.md).
     image: postgres:17
     ports:
-      - '127.0.0.1:5432:5432'
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in the root env file}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the root env file}

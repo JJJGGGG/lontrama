@@ -9,7 +9,7 @@ From the repo root, add `-w @lontrama/api`, or run them from this folder:
 - `npm run lint`, `npm run typecheck`, `npm test`: Vitest runs the unit tests, the e2e tests in `test/`, and the **bundle smoke test**, which builds the bundles and runs the `.mjs` files like Lambda does.
 - `npm run build`: bundles `dist/main.mjs` (server) and `dist/lambda.mjs` (Lambda).
 - `npm run dev`: rebuilds and restarts the server on every change. It reads the root `.env` and needs Postgres (`db:up`).
-- `npm run db:up` / `db:down`: local Postgres 17 with docker compose, using the root `.env`.
+- `npm run db:up` / `db:down`: local Postgres 17 with docker compose, using the root `.env`. The host port is `POSTGRES_PORT` (default 5432); if you change it, `DATABASE_URL` must use the same port.
 - `npm run db:generate` / `db:migrate`: drizzle-kit, using `DATABASE_URL` from the root `.env`. The scripts call `drizzle-kit` at `../../node_modules`, so they assume npm hoists it to the root.
 - Docker, from the repo root (fish):
   - `docker build -f apps/api/Dockerfile -t lontrama-api .`
