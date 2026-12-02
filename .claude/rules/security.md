@@ -77,7 +77,11 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
   - **Why:** The project is at an early, portfolio stage with no real users, although the library has not been audited as far as we know, has a single npm maintainer account, and ships a prebuilt `libsodium` binary that nobody here has verified.
   - **Implications:**
     - Before that release, verify the bundled binary or build it from source, and compare alternative libraries.
-    - Before that release, also look into the missing `sodium_init()`: no call was found in the 1.7.0 sources and `ready` on a device is a no-op, although libsodium's documentation asks for the call first (Claude's understanding is that the calls used here work without it; untested beyond the device self-check).
+    - Before that release, re-check the missing `sodium_init()`, together with verifying the bundled binary; the user decided not to patch it for now.
+    - The finding, checked by Claude on 2026-12-02: `react-native-libsodium` 1.7.0 never calls `sodium_init()`, which libsodium's documentation requires before any other call (details in `docs/crypto.md`).
+    - The user's reasoning is that the practical risk is low, because `randombytes` initializes itself on first use and all our calls run on the single JavaScript thread.
+    - Claude confirmed that self-initialization by disassembly only for the Android x86_64, arm64 and armv7 libraries, not for 32-bit x86 or iOS.
+    - Re-check also before libsodium is called from any other thread, such as a worklet or a second JavaScript runtime, because the reasoning doesn't cover that.
     - The library's `toArrayBuffer` copies any input that is a view into a larger buffer, and `wipe` never reaches that copy, so secrets are best passed as whole buffers.
     - The length checks in `wrap.ts` and `envelope.ts` must stay: on a device the C++ subtracts the sealed-box or tag length from the input length without checking it first.
     - The version stays pinned exactly in `packages/crypto/package.json`.
@@ -85,5 +89,5 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 - **From decision:** Only `packages/crypto` imports the crypto library (`project-decisions.md`).
   - **Implications:**
     - The device backend is tested against a fake of `react-native-libsodium` written from its 1.7.0 source (`test-native-fake.ts`), so a version bump needs the fake re-checked against the new source.
-    - The device self-check covers encrypt and decrypt, wrapping and unwrapping a group key, a known-answer fingerprint, decrypting an envelope made in Node, and `wipe` not throwing (not that memory was zeroed).
+    - The device self-check covers that two generated group keys differ and neither is all zeros (not the quality of the randomness), encrypt and decrypt, wrapping and unwrapping a group key, a known-answer fingerprint, decrypting an envelope made in Node, and `wipe` not throwing (not that memory was zeroed).
     - Its fixed values (`self-check-fixtures.ts`) are made-up test keys, never real ones, and are also inside release bundles; accepted by the user.
