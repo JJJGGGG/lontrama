@@ -64,10 +64,20 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - The lint hook has no tests.
     - The libsodium import ban in lint covers static imports and dynamic `import('...')` with a literal name, in `.ts` and `.tsx` files; a non-literal `import(name)`, `import x = require(...)` and plain `.js`, `.mjs` and `.cjs` files are left to code review and the `security-reviewer` agent (accepted by Claude, not yet by the user).
 
-- **Decision:** On a device, `wipe` is a JavaScript `fill(0)` (`packages/crypto/src/sodium.native.ts`); proposed by Claude, and the user asked for the fix and its twin tests but has not explicitly accepted the gap.
-  - **Why:** `react-native-libsodium` has no `memzero`, and the alternatives are patching or replacing the library.
+- **Decision:** On a device, `wipe` stays a JavaScript `fill(0)` (`packages/crypto/src/sodium.native.ts`), and `react-native-libsodium` is not patched; decided by the user.
+  - **Why:** The user judged a patch to the library's C++ a risk whenever the library changes.
   - **Implications:**
-    - Copies of a key made by the native library or the JavaScript engine are not zeroed.
+    - For the buffer the caller holds, this matches Node: `memzero` in `libsodium-wrappers-sumo` is also a JavaScript loop.
+    - Copies made by the JavaScript engine are not zeroed.
+    - On a device, the library's C++ copies results out of temporary buffers it doesn't zero.
+    - A one-line patch (`sodium_memzero` after the copy in `arrayBufferAsObject`) would zero those temporaries; it needs a way to keep the patch (such as `patch-package`, a new dependency) and a native rebuild.
+    - Revisit if upstream pull request #108 of `serenity-kit/react-native-libsodium` (open on 2026-12-02), whose description adds a native `memzero` and byte additional data, is merged and released.
+
+- **Decision:** `react-native-libsodium` 1.7.0 is accepted for the current stage, and is re-evaluated before a release with real users; proposed by Claude and approved by the user.
+  - **Why:** The project is at an early, portfolio stage with no real users, although the library has not been audited as far as we know, has a single npm maintainer account, and ships a prebuilt `libsodium` binary that nobody here has verified.
+  - **Implications:**
+    - Before that release, verify the bundled binary or build it from source, and compare alternative libraries.
+    - The version stays pinned exactly in `packages/crypto/package.json`.
 
 - **From decision:** Only `packages/crypto` imports the crypto library (`project-decisions.md`).
   - **Implications:**
