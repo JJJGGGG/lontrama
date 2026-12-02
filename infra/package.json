@@ -9,7 +9,7 @@
     "test": "vitest run",
     "synth": "node scripts/synth.mjs",
     "diff": "cdk diff",
-    "deploy": "cdk deploy",
+    "deploy": "BUILDX_NO_DEFAULT_ATTESTATIONS=1 cdk deploy",
     "destroy": "cdk destroy"
   },
   "dependencies": {

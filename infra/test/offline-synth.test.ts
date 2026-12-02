@@ -32,7 +32,12 @@ describe('offlineEnv', () => {
 function synth(entry: string) {
   const outdir = temporaryFolder(onTestFinished);
   const { status, stdout, stderr } = spawnSync(process.execPath, [resolve(entry)], {
-    env: { ...offlineEnv({ PATH: process.env.PATH }), CDK_OUTDIR: outdir },
+    env: {
+      ...offlineEnv({ PATH: process.env.PATH }),
+      CDK_OUTDIR: outdir,
+      // Only the checks matter here; build-context.test.ts covers what gets copied.
+      CDK_CONTEXT_JSON: JSON.stringify({ 'aws:cdk:disable-asset-staging': true }),
+    },
     encoding: 'utf8',
   });
   return { status, output: stdout + stderr, outdir };

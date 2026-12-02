@@ -42,22 +42,8 @@ export function createDatabase(scope: Construct, vpc: Vpc): DatabaseCluster {
 }
 
 function acknowledgeFindings(cluster: DatabaseCluster): void {
-  Validations.of(cluster).acknowledge(
-    {
-      id: 'AwsSolutions-RDS6',
-      reason: 'No IAM database authentication: the only way in is the Data API, which IAM already authorizes.',
-    },
-    {
-      id: 'AwsSolutions-RDS11',
-      reason: 'The default port is not reachable: isolated subnets and a security group with no inbound rule.',
-    },
-    {
-      id: 'AwsSolutions-RDS16',
-      reason: 'No PostgreSQL log export: database logs can carry statements and values, which must stay out of logs.',
-    },
-    {
-      id: 'AwsSolutions-SMG4',
-      reason: 'RDS manages this secret and rotates it itself.',
-    },
-  );
+  Validations.of(cluster).acknowledge({
+    id: 'AwsSolutions-RDS6',
+    reason: 'No IAM database authentication: the only way in is the Data API, which IAM already authorizes.',
+  });
 }

@@ -1,8 +1,15 @@
 import { Match } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
-import { resourcesOf, synthTemplate } from './helpers.ts';
+import { type Resource, resourcesOf, synthTemplate } from './helpers.ts';
 
 const { stack, template } = synthTemplate();
+
+// CloudFormation writes tags as a list for most resources and as a map for some, such as HTTP APIs.
+function tagsOf(resource: Resource): unknown {
+  const tags = resource.Properties?.Tags;
+  if (!Array.isArray(tags)) return tags;
+  return Object.fromEntries((tags as { Key: string; Value: string }[]).map(({ Key, Value }) => [Key, Value]));
+}
 
 describe('network', () => {
   it('has no NAT Gateway, internet gateway or elastic IP', () => {
@@ -74,15 +81,17 @@ describe('stack', () => {
   it('tags every resource that takes tags', () => {
     const tagged = resourcesOf(template).filter((resource) => resource.Properties?.Tags);
     expect(tagged.length).toBeGreaterThan(5);
-    const expected = [
-      { Key: 'env', Value: 'dev' },
-      { Key: 'project', Value: 'lontrama' },
-    ];
     for (const resource of tagged) {
-      expect(resource.Properties?.Tags, resource.Type).toEqual(expect.arrayContaining(expected));
+      expect(tagsOf(resource), resource.Type).toMatchObject({ env: 'dev', project: 'lontrama' });
     }
     const untagged = resourcesOf(template).filter((resource) => !resource.Properties?.Tags);
     // CloudFormation takes no tags on these. A new type here needs a look before it joins the list.
-    expect([...new Set(untagged.map((resource) => resource.Type))]).toEqual(['AWS::EC2::SubnetRouteTableAssociation']);
+    expect([...new Set(untagged.map((resource) => resource.Type))].sort()).toEqual([
+      'AWS::ApiGatewayV2::Integration',
+      'AWS::ApiGatewayV2::Route',
+      'AWS::EC2::SubnetRouteTableAssociation',
+      'AWS::IAM::Policy',
+      'AWS::Lambda::Permission',
+    ]);
   });
 });
