@@ -1,6 +1,6 @@
 // React Native backend. Metro picks this file instead of sodium.ts. It is
-// excluded from lint, typecheck and tests until react-native-libsodium is added
-// to apps/mobile (step 8), so it has not been compiled or run yet.
+// linted and type-checked, but not run by this package's Jest tests, which
+// load sodium.ts; it runs on a device (apps/mobile).
 import libsodium from 'react-native-libsodium';
 import type { SodiumBackend } from './sodium-types';
 
