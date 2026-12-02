@@ -3,7 +3,7 @@
 // Lambda. A missing @Inject, an unbundled dependency or a CJS/ESM mix-up only shows up here, not in
 // the unit tests, which load the TypeScript sources.
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -221,6 +221,15 @@ describe('lambda.mjs', () => {
     expect(results[60]?.statusCode).toBe(429);
     expect(results[61]?.statusCode).toBe(503);
   }, 60_000);
+
+  // The payload docs/deploy.md invokes the function with, since API Gateway doesn't route readiness.
+  it('answers the readiness event kept for a direct invoke', async () => {
+    const event = JSON.parse(await readFile(resolve('events/health-ready.json'), 'utf8')) as unknown;
+    const { code, results } = await invokeLambda([event]);
+    expect(code).toBe(0);
+    // No database in the smoke test, so the route is reached and answers 503.
+    expect(results[0]?.statusCode).toBe(503);
+  }, 30_000);
 
   it('fails the invocation on a wrong environment and names the variables', async () => {
     const { code, output } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')], {});

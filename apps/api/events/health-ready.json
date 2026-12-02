@@ -1,0 +1,26 @@
+{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/health/ready",
+  "rawQueryString": "",
+  "headers": { "host": "direct.invoke" },
+  "requestContext": {
+    "accountId": "direct",
+    "apiId": "direct",
+    "domainName": "direct.invoke",
+    "domainPrefix": "direct",
+    "http": {
+      "method": "GET",
+      "path": "/health/ready",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "direct-invoke"
+    },
+    "requestId": "direct-invoke",
+    "routeKey": "$default",
+    "stage": "$default",
+    "time": "",
+    "timeEpoch": 0
+  },
+  "isBase64Encoded": false
+}
