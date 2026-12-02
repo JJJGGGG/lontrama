@@ -128,7 +128,7 @@ module.exports = defineConfig([
     },
   },
 
-  // Route files declare one component: the default-exported screen or layout (.claude/rules/architecture.md)
+  // Route files declare one component: the default-exported screen or layout (.claude/rules/mobile-architecture.md)
   {
     files: ['src/app/**/*.tsx'],
     rules: { 'react/no-multi-comp': 'error' },
