@@ -30,10 +30,10 @@ describe('CryptoSelfCheck', () => {
     await waitFor(() => expect(screen.getByText(t.ok)).toBeTruthy());
   });
 
-  it('shows the error class when the check fails', async () => {
-    mockRun.mockResolvedValue({ ok: false, errorClass: 'DecryptionError' });
+  it('shows the failing check and its error class', async () => {
+    mockRun.mockResolvedValue({ ok: false, check: 'wrap', errorClass: 'DecryptionError' });
     await render(wrap(<CryptoSelfCheck />));
-    await waitFor(() => expect(screen.getByText(`${t.failed}: DecryptionError`)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(`${t.failed}: wrap (DecryptionError)`)).toBeTruthy());
   });
 
   it('renders nothing and does not run the check in a release build', async () => {

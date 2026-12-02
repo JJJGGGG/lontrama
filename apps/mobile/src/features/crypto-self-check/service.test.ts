@@ -1,56 +1,91 @@
-import type { GroupKey } from '@lontrama/crypto';
-import { createCryptoSelfCheckService, type CryptoPort } from './service';
+import type { GroupKey, PublicKey, SecretKey } from '@lontrama/crypto';
+import type { SelfCheckFixtures } from '@lontrama/crypto/self-check-fixtures';
+import type { CryptoPort } from './checks';
+import { createCryptoSelfCheckService } from './service';
 
-const KEY = new Uint8Array([1, 2, 3]) as unknown as GroupKey;
+const text = (value: string) => Array.from(new TextEncoder().encode(value));
 
-function fakeCrypto(overrides: Partial<CryptoPort> = {}): CryptoPort {
-  return {
+const fixtures: SelfCheckFixtures = {
+  fingerprint: { publicKeyBytes: [9, 9], display: 'abcd', qr: 'efgh' },
+  envelope: { groupKeyBytes: [5, 5], sealedBytes: text('fixed'), plaintext: 'fixed' },
+};
+
+// An identity "cipher": enough to drive every check without libsodium.
+function fakeCrypto(overrides: Partial<CryptoPort> = {}) {
+  const wiped: Uint8Array[] = [];
+  const secretKey = new Uint8Array([7, 7]) as unknown as SecretKey;
+  const publicKey = new Uint8Array([8, 8]) as unknown as PublicKey;
+  const crypto: CryptoPort = {
     ready: async () => {},
-    generateGroupKey: () => KEY,
+    generateGroupKey: () => new Uint8Array([1, 2, 3]) as unknown as GroupKey,
+    generateUserKeyPair: () => ({ publicKey, secretKey }),
+    groupKeyFromBytes: (bytes) => bytes as GroupKey,
+    publicKeyFromBytes: (bytes) => bytes as PublicKey,
     encrypt: (_key, plaintext) => plaintext,
     decrypt: (_key, envelope) => envelope,
-    wipe: jest.fn(),
+    wrapGroupKey: (key) => Uint8Array.from(key),
+    unwrapGroupKey: (wrapped) => Uint8Array.from(wrapped) as unknown as GroupKey,
+    fingerprint: () => ({ display: 'abcd', qr: 'efgh' }),
+    wipe: (buffer) => void wiped.push(buffer),
     ...overrides,
   };
+  return { crypto, wiped, secretKey };
+}
+
+const run = (crypto: CryptoPort) => createCryptoSelfCheckService(crypto, fixtures).run();
+
+function fail(name: string): never {
+  const error = new Error('secret details');
+  error.name = name;
+  throw error;
 }
 
 describe('createCryptoSelfCheckService', () => {
-  it('reports ok after a round trip and wipes the key', async () => {
-    const crypto = fakeCrypto();
-    await expect(createCryptoSelfCheckService(crypto).run()).resolves.toEqual({ ok: true });
-    expect(crypto.wipe).toHaveBeenCalledWith(KEY);
+  it('reports ok when every check passes, and wipes every key', async () => {
+    const { crypto, wiped, secretKey } = fakeCrypto();
+    await expect(run(crypto)).resolves.toEqual({ ok: true });
+    // round-trip key; unwrapped key, group key and secret key; fixed-envelope key
+    expect(wiped).toHaveLength(5);
+    expect(wiped).toContain(secretKey);
   });
 
-  it('reports a mismatch when decryption returns something else', async () => {
-    const crypto = fakeCrypto({ decrypt: () => new TextEncoder().encode('other') });
-    await expect(createCryptoSelfCheckService(crypto).run()).resolves.toEqual({
-      ok: false,
-      errorClass: 'RoundTripMismatch',
-    });
-    expect(crypto.wipe).toHaveBeenCalled();
+  it.each<[string, Partial<CryptoPort>]>([
+    ['round-trip', { encrypt: () => new Uint8Array(text('other')) }],
+    ['wrap', { unwrapGroupKey: () => new Uint8Array([0]) as unknown as GroupKey }],
+    ['fingerprint', { fingerprint: () => ({ display: 'abcd', qr: 'other' }) }],
+    ['fingerprint', { fingerprint: () => ({ display: 'other', qr: 'efgh' }) }],
+  ])('names the %s check when its values differ', async (check, overrides) => {
+    await expect(run(fakeCrypto(overrides).crypto)).resolves.toEqual({ ok: false, check, errorClass: 'Mismatch' });
   });
 
-  it('reports only the error class, never the message, and still wipes the key', async () => {
-    class DecryptionError extends Error {
-      override name = 'DecryptionError';
-    }
-    const crypto = fakeCrypto({
-      decrypt: () => {
-        throw new DecryptionError('secret details');
-      },
+  it('names the fixed-envelope check when the Node envelope decrypts to something else', async () => {
+    const { crypto } = fakeCrypto({
+      decrypt: (key, envelope) => (key[0] === 5 ? new Uint8Array(text('other')) : envelope),
     });
-    const result = await createCryptoSelfCheckService(crypto).run();
-    expect(result).toEqual({ ok: false, errorClass: 'DecryptionError' });
+    await expect(run(crypto)).resolves.toEqual({ ok: false, check: 'fixed-envelope', errorClass: 'Mismatch' });
+  });
+
+  it('names a failing ready() and runs nothing after it', async () => {
+    const generateGroupKey = jest.fn();
+    const { crypto } = fakeCrypto({ ready: async () => fail('TypeError'), generateGroupKey });
+    await expect(run(crypto)).resolves.toEqual({ ok: false, check: 'ready', errorClass: 'TypeError' });
+    expect(generateGroupKey).not.toHaveBeenCalled();
+  });
+
+  it('reports only check and class when unwrapping throws, and still wipes both keys', async () => {
+    const { crypto, wiped, secretKey } = fakeCrypto({ unwrapGroupKey: () => fail('DecryptionError') });
+    const result = await run(crypto);
+    expect(result).toEqual({ ok: false, check: 'wrap', errorClass: 'DecryptionError' });
     expect(JSON.stringify(result)).not.toContain('secret');
-    expect(crypto.wipe).toHaveBeenCalledWith(KEY);
+    expect(wiped).toHaveLength(3); // round-trip key, then the group key and secret key
+    expect(wiped).toContain(secretKey);
   });
 
-  it('reports a failure of ready()', async () => {
-    const crypto = fakeCrypto({
-      ready: async () => {
-        throw new TypeError('no native module');
-      },
+  it('wipes the fixed key when decrypting the fixed envelope throws', async () => {
+    const { crypto, wiped } = fakeCrypto({
+      decrypt: (key, envelope) => (key[0] === 5 ? fail('DecryptionError') : envelope),
     });
-    await expect(createCryptoSelfCheckService(crypto).run()).resolves.toEqual({ ok: false, errorClass: 'TypeError' });
+    await expect(run(crypto)).resolves.toMatchObject({ check: 'fixed-envelope', errorClass: 'DecryptionError' });
+    expect(wiped.at(-1)).toEqual(new Uint8Array([5, 5]));
   });
 });
