@@ -2,27 +2,37 @@ import { z } from 'zod';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
-export interface AppConfig {
+export interface NodePostgresConfig {
+  dbDriver: 'node-postgres';
+  databaseUrl: string;
+}
+
+export interface DataApiConfig {
+  dbDriver: 'data-api';
+  dbResourceArn: string;
+  dbSecretArn: string;
+  dbName: string;
+}
+
+export type DbConfig = NodePostgresConfig | DataApiConfig;
+
+export type AppConfig = DbConfig & {
   nodeEnv: 'development' | 'test' | 'production';
   port: number;
   logLevel: 'debug' | 'info' | 'warn' | 'error';
-  dbDriver: 'node-postgres';
-  databaseUrl: string;
   corsOrigins: string[];
   trustProxyHops: number;
-}
+};
 
 // Wildcards are not origins, so CORS can only be opened to listed origins.
 const isHttpOrigin = (value: string) =>
   URL.canParse(value) && /^https?:$/.test(new URL(value).protocol) && new URL(value).origin === value;
 const corsOrigin = z.string().refine(isHttpOrigin, { message: 'must be an http(s) origin without a path or trailing slash' });
 
-const envSchema = z.object({
+const appSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
-  DB_DRIVER: z.enum(['node-postgres']),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   // Comma-separated. Empty means CORS stays closed.
   CORS_ORIGINS: z
     .string()
@@ -36,6 +46,26 @@ const envSchema = z.object({
     .pipe(z.array(corsOrigin)),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
 });
+
+const arn = z.string().startsWith('arn:', { message: 'must be an ARN' });
+
+// Each driver requires only its own variables.
+const dbSchema = z.discriminatedUnion('DB_DRIVER', [
+  z.object({ DB_DRIVER: z.literal('node-postgres'), DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }) }),
+  z.object({ DB_DRIVER: z.literal('data-api'), DB_RESOURCE_ARN: arn, DB_SECRET_ARN: arn, DB_NAME: z.string().min(1) }),
+]);
+
+const envSchema = z.intersection(appSchema, dbSchema);
+
+function toDbConfig(values: z.infer<typeof dbSchema>): DbConfig {
+  if (values.DB_DRIVER === 'node-postgres') return { dbDriver: values.DB_DRIVER, databaseUrl: values.DATABASE_URL };
+  return {
+    dbDriver: values.DB_DRIVER,
+    dbResourceArn: values.DB_RESOURCE_ARN,
+    dbSecretArn: values.DB_SECRET_ARN,
+    dbName: values.DB_NAME,
+  };
+}
 
 export class EnvError extends Error {
   override readonly name = 'EnvError';
@@ -55,8 +85,7 @@ export function loadEnv(env: Record<string, string | undefined>): AppConfig {
     nodeEnv: values.NODE_ENV,
     port: values.PORT,
     logLevel: values.LOG_LEVEL,
-    dbDriver: values.DB_DRIVER,
-    databaseUrl: values.DATABASE_URL,
+    ...toDbConfig(values),
     corsOrigins: values.CORS_ORIGINS,
     trustProxyHops: values.TRUST_PROXY_HOPS,
   };

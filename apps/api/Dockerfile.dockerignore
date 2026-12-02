@@ -1,12 +1,30 @@
-# Read by BuildKit for apps/api/Dockerfile, with the repo root as the build context.
+# Read by BuildKit for apps/api/Dockerfile, with the repo root as the build context, and by
+# infra/ (CDK only reads a root .dockerignore by itself), so this is the one list.
 **/node_modules
 **/dist
+**/.expo
+apps/mobile/android
+apps/mobile/ios
 **/coverage
 .git
 .claude
+**/cdk.out
 # Secrets never go into the build context, at any depth.
+# No "!" lines: infra/ builds from a copy of this context made inside the repo, and one that
+# matches at any depth would re-include files from that copy, which then copies itself until it fails.
 **/.env
 **/.env.*
-!**/.env.example
 **/*.pem
 **/*.key
+**/*.p8
+**/*.p12
+**/*.jks
+**/*.keystore
+**/*.mobileprovision
+**/*.orig.*
+**/.aws
+credentials
+**/credentials.json
+**/*-credentials.json
+**/*service-account*.json
+apps/mobile/credentials

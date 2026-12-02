@@ -3,11 +3,14 @@
 # One image for both ways to run the API. Build from the repo root:
 #   docker build -f apps/api/Dockerfile -t lontrama-api .
 #
-# Lambda (container image): the default CMD, handler lambda.handler in lambda.mjs.
+# Lambda (container image): the default CMD, handler lambda.handler in lambda.mjs. infra/ builds it
+# for linux/arm64 and excludes from the context what Dockerfile.dockerignore lists.
 # Container server:
 #   docker run --rm -p 3000:3000 --env-file .env --entrypoint node lontrama-api /var/task/main.mjs
 
-FROM node:24-slim AS build
+# The bundles don't depend on the CPU, so this stage always runs on the build machine's own platform.
+# Building the arm64 image for Lambda then needs no emulation: the final stage runs no commands.
+FROM --platform=$BUILDPLATFORM node:24-slim AS build
 WORKDIR /repo
 # husky's prepare script needs git, and a build has no use for it.
 ENV HUSKY=0

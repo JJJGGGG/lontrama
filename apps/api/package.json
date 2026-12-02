@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@aws-sdk/client-rds-data": "^3.1184.0",
     "@codegenie/serverless-express": "^5.0.0",
     "@lontrama/contracts": "*",
     "@nestjs/common": "^12.6.3",
@@ -42,6 +43,7 @@
     "db:up": "docker compose --env-file ../../.env up -d",
     "db:down": "docker compose --env-file ../../.env down",
     "db:generate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs migrate"
+    "db:migrate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs migrate",
+    "db:migrate:aws": "node scripts/migrate-data-api.mjs"
   }
 }

@@ -2,8 +2,7 @@
 #   npm run db:up -w @lontrama/api
 services:
   postgres:
-    # Same major as the Aurora PostgreSQL engine planned for step 9. If the RDS Data API
-    # turns out not to support Aurora 17, drop this to 16 (.claude/rules/api-architecture.md).
+    # Same major as the Aurora PostgreSQL engine in infra/lib/constants.ts.
     image: postgres:17
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'

@@ -11,6 +11,7 @@ From the repo root, add `-w @lontrama/api`, or run them from this folder:
 - `npm run dev`: rebuilds and restarts the server on every change. It reads the root `.env` and needs Postgres (`db:up`).
 - `npm run db:up` / `db:down`: local Postgres 17 with docker compose, using the root `.env`. The host port is `POSTGRES_PORT` (default 5432); if you change it, `DATABASE_URL` must use the same port.
 - `npm run db:generate` / `db:migrate`: drizzle-kit, using `DATABASE_URL` from the root `.env`. The scripts call `drizzle-kit` at `../../node_modules`, so they assume npm hoists it to the root.
+- `npm run db:migrate:aws`: applies the migrations to Aurora through the RDS Data API. It needs a deployed stack and an AWS profile; the steps are in `docs/deploy.md`.
 - Docker, from the repo root (fish):
   - `docker build -f apps/api/Dockerfile -t lontrama-api .`
   - Container server: `docker run --rm -p 3000:3000 --env-file .env --entrypoint node lontrama-api /var/task/main.mjs`
@@ -35,11 +36,12 @@ The Dockerfile's two `FROM` images float on their tags (`.claude/rules/api-archi
 src/main.ts, lambda.ts   entry points (only lambda.ts imports Lambda packages)
 src/app.ts, app.module.ts  createApp / configureApp / AppModule, shared by both entries
 src/config/              zod env validation, APP_CONFIG, version
-src/db/                  client.ts (the only file that picks the driver), schema.ts, DbModule
+src/db/                  client.ts (the only file that picks the driver), the Data API retry, schema.ts, DbModule
 src/common/              request id, logging, errors and the exception filter, throttle limit
 src/modules/<domain>/    model, repository (+ fake), service, controller, module, tokens, index
 test/                    e2e tests, the bundle smoke test, fixtures
-scripts/                 esbuild bundle, build and dev scripts
+scripts/                 esbuild bundle, build and dev scripts; the Data API migration script
+events/                  the readiness event for a direct Lambda invoke
 ```
 
 - Layers: controller → service → repository → model. The controller is HTTP only, the service holds business rules and gets its dependencies (repository, clock, ids) through `@Inject` constructor parameters, only the repository file touches Drizzle or the db client, and the model is pure.
@@ -56,7 +58,7 @@ scripts/                 esbuild bundle, build and dev scripts
 
 ## Environment
 
-The app refuses to start if a variable is missing or wrong (`src/config/env.ts`). Add new variables there and to `.env.example`, with placeholder values. Never read or edit `.env` files.
+The app refuses to start if a variable is missing or wrong (`src/config/env.ts`). `DB_DRIVER` picks the variables it needs: `DATABASE_URL` for `node-postgres`, and `DB_RESOURCE_ARN`, `DB_SECRET_ARN` and `DB_NAME` for `data-api`. Add new variables there and to `.env.example`, with placeholder values. Never read or edit `.env` files.
 
 ## Adding a module
 

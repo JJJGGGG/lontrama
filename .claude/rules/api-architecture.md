@@ -49,11 +49,32 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
     - The final stage is `public.ecr.aws/lambda/nodejs:24` holding only the two bundles: no `node_modules`, no dev dependencies, no sourcemaps, and a numeric non-root user.
     - The base images float on their tags; see the accepted risk below.
 
-- **Decision:** Local Postgres runs in docker compose as `postgres:17`, the major version of the Aurora PostgreSQL engine planned for step 9. If step 9 finds the RDS Data API doesn't support Aurora 17, compose drops to 16. (user)
+- **Decision:** Local Postgres runs in docker compose as `postgres:17`, the major version of the Aurora PostgreSQL engine in `infra/`; the RDS Data API supports it from 17.4 (AWS docs, checked on 2026-12-02). (user)
   - **Why:** Development should match the engine it deploys to.
   - **Implications:**
     - The db client picks the driver in one file (`src/db/client.ts`); the pool connects on the first query, so the app starts without a database.
-    - The app does not run migrations at startup; step 9 decides how they run.
+    - The app does not run migrations at startup; on AWS they run from the deployer's machine (see "Data API").
+
+## Data API
+
+- **Decision:** `DB_DRIVER=data-api` reaches Aurora through the RDS Data API, with `DB_RESOURCE_ARN`, `DB_SECRET_ARN` and `DB_NAME` instead of `DATABASE_URL`. (user)
+  - **Why:** Lambda has no VPC access, and the Data API is plain HTTPS.
+  - **Implications:**
+    - `Db` is the type both drivers share, but the shape of a raw `db.execute()` result differs between them, and the tests mock the Data API, so real result shapes and types are checked after the first deploy.
+
+- **Decision:** The db client retries `ExecuteStatement` and `BeginTransaction`, and only on `DatabaseResumingException`, every 2 s with no attempt starting after 20 s; it never retries a commit or a rollback. (scope and the 20 s: user; the 2 s: Claude)
+  - **Why:** A paused cluster takes about 15 s to resume, and the first request should succeed when it can.
+  - **Implications:**
+    - That the statement did not run is our reading of the API reference, which says the request "was cancelled" and to "wait a few seconds and try again", not an explicit guarantee; it is checked in the post-deploy list, and if it is wrong a retry could apply a write twice.
+    - A cluster paused for more than a day can take longer than the deadline, so that request fails and a later one succeeds.
+    - A retry resends the same command object, so a `.prepare()`d query must not be shared between concurrent requests (Claude).
+    - The check of that reading is the first item of "Verify after the first deploy" in `docs/deploy.md`.
+
+- **Decision:** Migrations run against Aurora from the deployer's machine with `npm run db:migrate:aws`, using drizzle's Data API migrator and a named AWS profile. (user; requiring `AWS_PROFILE` is Claude's)
+  - **Why:** A one-off Lambda would add an image, a role and an invoke step.
+  - **Implications:**
+    - `scripts/data-api-migration.mjs` is the one exception to "only repository files touch the database, and only the db client file picks the driver" (Claude).
+    - It wakes the cluster first, reusing the db client's retry with a 60 s deadline (Claude).
 
 ## Configuration, security and logging
 
@@ -91,7 +112,7 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
 - **Decision:** The in-app throttler (`@nestjs/throttler`, 60 requests a minute per IP, a constant chosen by Claude) is best effort and per instance. (accepted by the user)
   - **Why:** There is no shared store without a NAT Gateway or VPC, so in Lambda each instance counts on its own, which deviates from "no in-memory state between requests".
   - **Implications:**
-    - In step 9 the real limit is the HTTP API stage and route throttling: global rate and burst, not per IP. WAF can't attach to an HTTP API. The budget kill switches back it up.
+    - On AWS the real limit is the HTTP API stage throttle (`infra.md`): global rate and burst, not per IP. WAF can't attach to an HTTP API. The budget kill switches back it up.
     - Mobile carriers in Chile use CGNAT, so many unrelated users can share one IP. 60 a minute per IP is fine for the beta. Once auth exists, the tracker should key on the user id for authenticated routes and keep the IP only for anonymous ones. Not built now.
     - `GET /health` (liveness) skips the throttler so probes that share one IP are not answered with 429; `GET /health/ready` is throttled, because it queries the database (Claude).
 

@@ -3,7 +3,7 @@
 // Lambda. A missing @Inject, an unbundled dependency or a CJS/ESM mix-up only shows up here, not in
 // the unit tests, which load the TypeScript sources.
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -144,7 +144,7 @@ describe('main.mjs', () => {
   it('refuses to start without its variables, and names them', async () => {
     const run = start('main.mjs', {});
     expect(await run.exited).not.toBe(0);
-    for (const name of ['NODE_ENV', 'DB_DRIVER', 'DATABASE_URL']) expect(run.output()).toContain(name);
+    for (const name of ['NODE_ENV', 'DB_DRIVER']) expect(run.output()).toContain(name);
   });
 
   it('refuses to start on a wrong value without echoing it', async () => {
@@ -188,6 +188,21 @@ describe('lambda.mjs', () => {
     expect(JSON.parse(results[0]?.body ?? '{}')).toMatchObject({ status: 'ok' });
   }, 30_000);
 
+  // Builds the Data API client from the bundle; /health sends nothing to AWS.
+  it('starts with the Data API driver', async () => {
+    const env = {
+      NODE_ENV: 'test',
+      DB_DRIVER: 'data-api',
+      DB_RESOURCE_ARN: 'arn:cluster',
+      DB_SECRET_ARN: 'arn:secret',
+      DB_NAME: 'app',
+      AWS_REGION: 'us-east-1',
+    };
+    const { code, results } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')], env);
+    expect(code).toBe(0);
+    expect(results[0]?.statusCode).toBe(200);
+  }, 30_000);
+
   it('logs a successful request as completed, not aborted', async () => {
     const { output } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')]);
     expect(output).toContain('"msg":"request completed"');
@@ -207,9 +222,18 @@ describe('lambda.mjs', () => {
     expect(results[61]?.statusCode).toBe(503);
   }, 60_000);
 
+  // The payload docs/deploy.md invokes the function with, since API Gateway doesn't route readiness.
+  it('answers the readiness event kept for a direct invoke', async () => {
+    const event = JSON.parse(await readFile(resolve('events/health-ready.json'), 'utf8')) as unknown;
+    const { code, results } = await invokeLambda([event]);
+    expect(code).toBe(0);
+    // No database in the smoke test, so the route is reached and answers 503.
+    expect(results[0]?.statusCode).toBe(503);
+  }, 30_000);
+
   it('fails the invocation on a wrong environment and names the variables', async () => {
     const { code, output } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')], {});
     expect(code).not.toBe(0);
-    expect(output).toContain('DATABASE_URL');
+    expect(output).toContain('DB_DRIVER');
   }, 30_000);
 });
