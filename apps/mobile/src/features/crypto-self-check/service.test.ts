@@ -15,9 +15,10 @@ function fakeCrypto(overrides: Partial<CryptoPort> = {}) {
   const wiped: Uint8Array[] = [];
   const secretKey = new Uint8Array([7, 7]) as unknown as SecretKey;
   const publicKey = new Uint8Array([8, 8]) as unknown as PublicKey;
+  let keysMade = 0;
   const crypto: CryptoPort = {
     ready: async () => {},
-    generateGroupKey: () => new Uint8Array([1, 2, 3]) as unknown as GroupKey,
+    generateGroupKey: () => new Uint8Array([1, 2, ++keysMade]) as unknown as GroupKey,
     generateUserKeyPair: () => ({ publicKey, secretKey }),
     groupKeyFromBytes: (bytes) => bytes as GroupKey,
     publicKeyFromBytes: (bytes) => bytes as PublicKey,
@@ -44,8 +45,8 @@ describe('createCryptoSelfCheckService', () => {
   it('reports ok when every check passes, and wipes every key', async () => {
     const { crypto, wiped, secretKey } = fakeCrypto();
     await expect(run(crypto)).resolves.toEqual({ ok: true });
-    // round-trip key; unwrapped key, group key and secret key; fixed-envelope key
-    expect(wiped).toHaveLength(5);
+    // two random keys; round-trip key; unwrapped key, group key and secret key; fixed-envelope key
+    expect(wiped).toHaveLength(7);
     expect(wiped).toContain(secretKey);
   });
 
@@ -56,6 +57,27 @@ describe('createCryptoSelfCheckService', () => {
     ['fingerprint', { fingerprint: () => ({ display: 'other', qr: 'efgh' }) }],
   ])('names the %s check when its values differ', async (check, overrides) => {
     await expect(run(fakeCrypto(overrides).crypto)).resolves.toEqual({ ok: false, check, errorClass: 'Mismatch' });
+  });
+
+  it.each([
+    ['are equal', [[1], [1]]],
+    ['start with an all-zero one', [[0], [1]]],
+    ['end with an all-zero one', [[1], [0]]],
+  ])('names the random-keys check when two group keys %s, and wipes both', async (_case, keys) => {
+    const made = keys.map((key) => new Uint8Array(key) as unknown as GroupKey);
+    let next = 0;
+    const { crypto, wiped } = fakeCrypto({ generateGroupKey: () => made[next++]! });
+    await expect(run(crypto)).resolves.toEqual({ ok: false, check: 'random-keys', errorClass: 'Mismatch' });
+    expect(wiped).toHaveLength(2);
+    expect(wiped).toEqual(expect.arrayContaining(made));
+  });
+
+  it('wipes the first random key when making the second one throws', async () => {
+    let calls = 0;
+    const first = new Uint8Array([1]) as unknown as GroupKey;
+    const { crypto, wiped } = fakeCrypto({ generateGroupKey: () => (++calls === 1 ? first : fail('RangeError')) });
+    await expect(run(crypto)).resolves.toEqual({ ok: false, check: 'random-keys', errorClass: 'RangeError' });
+    expect(wiped).toEqual([first]);
   });
 
   it('names the fixed-envelope check when the Node envelope decrypts to something else', async () => {
@@ -77,7 +99,7 @@ describe('createCryptoSelfCheckService', () => {
     const result = await run(crypto);
     expect(result).toEqual({ ok: false, check: 'wrap', errorClass: 'DecryptionError' });
     expect(JSON.stringify(result)).not.toContain('secret');
-    expect(wiped).toHaveLength(3); // round-trip key, then the group key and secret key
+    expect(wiped).toHaveLength(5); // two random keys, round-trip key, then the group key and secret key
     expect(wiped).toContain(secretKey);
   });
 

@@ -1,4 +1,4 @@
-import { errorClassOf, sameBytes, viewOf } from './model';
+import { errorClassOf, isAllZeros, sameBytes, viewOf } from './model';
 
 describe('errorClassOf', () => {
   it('returns the class name of an error', () => {
@@ -26,5 +26,15 @@ describe('sameBytes', () => {
     expect(sameBytes(new Uint8Array([1, 2]), new Uint8Array([1, 2]))).toBe(true);
     expect(sameBytes(new Uint8Array([1, 2]), new Uint8Array([1, 3]))).toBe(false);
     expect(sameBytes(new Uint8Array([1]), new Uint8Array([1, 2]))).toBe(false);
+  });
+});
+
+describe('isAllZeros', () => {
+  it.each<[number[], boolean]>([
+    [[0, 0, 0], true],
+    [[0, 0, 1], false],
+    [[1, 0, 0], false],
+  ])('is, for %p, %p', (bytes, expected) => {
+    expect(isAllZeros(new Uint8Array(bytes))).toBe(expected);
   });
 });
