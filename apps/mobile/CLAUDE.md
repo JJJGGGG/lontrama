@@ -14,7 +14,7 @@ Native modules (`react-native-libsodium`, `expo-secure-store`) mean **Expo Go do
 
 ## API URL
 
-`EXPO_PUBLIC_API_URL` goes in the **root** `.env` (see `.env.example`). `metro.config.js` copies only `EXPO_PUBLIC_*` entries from it, and `src/config/env.ts` validates it; the root layout (added in a later commit of this branch) shows a configuration error if it is missing or invalid. Restart Metro with `npx expo start --clear` after changing it, because the value is inlined into the bundle.
+`EXPO_PUBLIC_API_URL` goes in the **root** `.env` (see `.env.example`). `metro.config.js` copies only `EXPO_PUBLIC_*` entries from it, and `src/config/env.ts` validates it; the root layout shows a configuration error if it is missing or invalid. Restart Metro with `npx expo start --clear` after changing it, because the value is inlined into the bundle.
 
 | Where the app runs | `EXPO_PUBLIC_API_URL` |
 | --- | --- |

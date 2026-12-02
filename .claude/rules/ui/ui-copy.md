@@ -15,3 +15,5 @@ paths:
   - **Implications:** `es.ts` is the source, and `en.ts` must have the same keys .
 - **Decision:** The UI uses icons, never emoji.
   - **Why:** Icons follow the design system's colors and sizes, while emoji render differently on each platform.
+- **Decision:** The configuration error screen shows the fixed English `reason` from `src/config/env.ts` untranslated, under a translated title and hint (mine).
+  - **Why:** The reason is a developer diagnostic for a misconfigured `.env`, which an end user never sees in a correctly built app.

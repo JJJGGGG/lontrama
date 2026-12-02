@@ -9,7 +9,7 @@ paths:
 
 # UI components
 
-- **Decision:** UI is built from the shared components in `apps/mobile/src/components/ui/`: today `AppText` and `Screen`.
+- **Decision:** UI is built from the shared components in `apps/mobile/src/components/ui/`: today `AppText`, `Button`, `Screen` and `ConfigError`.
   - **Why:** Reusing them keeps the design rules (tokens, accessibility) in one place.
   - **Implications:**
     - When something is missing, one of these is extended, or a new shared component is added there, instead of creating a parallel component in a feature.

@@ -33,6 +33,6 @@ describe('useHealth', () => {
     stubFetch(503, { statusCode: 503, message: 'Service Unavailable', requestId: 'r1' });
     const { result } = await renderHook(() => useHealth(), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error).toMatchObject({ status: 503 });
+    expect(result.current.error).toMatchObject({ problem: 'server' });
   });
 });
