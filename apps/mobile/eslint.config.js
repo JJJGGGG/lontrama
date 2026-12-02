@@ -82,7 +82,7 @@ const policies = [
   policy(ofType('app'), ofType('feature', 'ui', 'providers', 'utils', ...supportTypes)),
   policy(ofType('feature'), sharedForFeatures),
   policy(ofType('ui'), ofType(...supportTypes)),
-  policy(ofType('providers'), ofType(...supportTypes, 'utils')),
+  policy(ofType('providers'), ofType('api', ...supportTypes, 'utils')),
   policy(ofType('api'), ofType(...supportTypes, 'utils')),
   policy(ofType('utils'), ofType(...supportTypes)),
   policy(ofType('test'), ofType('api', 'providers', 'feature')),
@@ -151,10 +151,10 @@ module.exports = defineConfig([
     },
   },
 
-  // Everything outside a feature, except api/ itself, never reaches the API client
+  // Everything outside a feature, except api/ itself and the client provider, never reaches the API client
   {
     files: ['src/{app,components,hooks,domain,utils,theme,i18n,config}/**/*.{ts,tsx}'],
-    ignores: tests,
+    ignores: [...tests, 'src/hooks/api-client.tsx'],
     rules: restrict(noApi),
   },
 

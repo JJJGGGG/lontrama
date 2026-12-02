@@ -28,9 +28,9 @@ For a physical device the phone must be on the same network as the computer. If 
 ```
 src/app/         expo-router routes: composition only, one component per file
 src/features/    model, repository (+ fake), service, hooks, components, index
-src/api/         typed API client; only repository.ts files import it
+src/api/         typed API client; only repository.ts files and hooks/api-client.tsx import it
 src/components/ui/  shared design-system components
-src/hooks/       QueryProvider, queryKeys
+src/hooks/       QueryProvider, ApiClientProvider, queryKeys
 src/theme/ src/i18n/ src/config/ src/domain/ src/utils/
 __tests__/       screen-level flow tests
 ```
