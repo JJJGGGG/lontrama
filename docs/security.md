@@ -28,8 +28,8 @@ Check it with `gitleaks version`.
 ## Limits
 
 - `git commit --no-verify` and `HUSKY=0` skip the hook. Don't use them to get past a finding.
-- To close that gap, two layers are planned:
-  - A gitleaks job in CI, added with the CI step.
+- To close that gap, two layers are in place or planned:
+  - The gitleaks scan in CI (`checks` job), which catches commits that skipped the hook once a pull request to `main` or `release` is opened. It scans the full history; see `docs/contributing.md`. It runs only on pull requests, so the secret is already on the remote by then; push protection is still needed.
   - GitHub secret scanning with push protection. This is a proposed repository setting; the repo owner turns it on.
 - gitleaks finds known token formats and high-entropy strings. A short or low-entropy password can get through, so the first layer is still not putting secrets in the repo.
 

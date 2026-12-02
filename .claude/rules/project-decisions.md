@@ -76,3 +76,10 @@ description: Decisions that apply to the whole project (monorepo, encryption, cr
   - **Why:** It shows the work publicly while keeping the option to monetize; each version becomes Apache 2.0 after two years.
   - **Implications:**
     - Configuration examples use `.env.example` with placeholder values.
+
+- **Decision:** Every pull request to `main` and `release` must pass two required checks: the `checks` job (lint, typecheck, tests and a full-history gitleaks scan) and CodeQL's `Analyze (javascript-typescript)`. This was decided by the user in the CI step.
+  - **Why:** Branch protection can only require checks that always run, and the hooks can be skipped with `--no-verify`.
+  - **Implications:**
+    - CI downloads the gitleaks release binary instead of using a third-party action, and checks it against a SHA-256 hardcoded in `ci.yml` next to the version; bumping it is manual (`docs/contributing.md`).
+    - CodeQL runs through `codeql.yml`; GitHub's CodeQL default setup stays off.
+    - The gitleaks scan covers the full history for now; switching to the PR range is described in `docs/contributing.md`.
