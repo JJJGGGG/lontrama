@@ -11,7 +11,7 @@
     // Nest's decorators. emitDecoratorMetadata stays off on purpose: esbuild can't emit it,
     // so every constructor parameter uses an explicit @Inject(TOKEN) and tests behave like the bundle.
     "experimentalDecorators": true,
-    "types": ["jest", "node"]
+    "types": ["node"]
   },
-  "include": ["src", "test", "drizzle.config.ts"]
+  "include": ["src", "test", "drizzle.config.ts", "vitest.config.ts"]
 }

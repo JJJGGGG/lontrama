@@ -2,6 +2,7 @@
   "name": "@lontrama/api",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "dependencies": {
     "@codegenie/serverless-express": "^5.0.0",
     "@lontrama/contracts": "*",
@@ -23,21 +24,19 @@
     "@nestjs/testing": "^12.6.3",
     "@types/aws-lambda": "^8.10.164",
     "@types/express": "^5.0.6",
-    "@types/jest": "^30.0.0",
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "eslint-plugin-boundaries": "^7.4.5",
-    "jest": "~30.5.2",
     "supertest": "^7.3.2",
-    "ts-jest": "^29.4.15"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
+    "test": "vitest run",
     "db:up": "docker compose --env-file ../../.env up -d",
     "db:down": "docker compose --env-file ../../.env down",
     "db:generate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs generate",

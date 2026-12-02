@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { EnvError, loadEnv } from './env';
 
 const valid = {

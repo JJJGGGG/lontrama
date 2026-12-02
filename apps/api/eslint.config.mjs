@@ -4,7 +4,7 @@
 // Flat config replaces a rule's options per file block, so every block lists all its patterns.
 import { defineConfig } from 'eslint/config';
 import boundaries from 'eslint-plugin-boundaries';
-import base, { libsodiumBan } from '../../eslint.config.base.mjs';
+import base, { dynamicLibsodiumImportBan, libsodiumBan } from '../../eslint.config.base.mjs';
 
 const ban = (group, message) => ({ group, message });
 const restrict = (...patterns) => ({
@@ -62,6 +62,14 @@ const policies = [
   },
 ];
 
+// Without emitted decorator metadata, a constructor parameter with no @Inject is not an error at
+// startup: Nest builds the class with `undefined` and it breaks on first use.
+const NEEDS_INJECT = {
+  selector:
+    "ClassDeclaration[decorators.length>0] MethodDefinition[kind='constructor'] > FunctionExpression > :matches(Identifier, TSParameterProperty, AssignmentPattern):not(:has(Decorator[expression.callee.name='Inject']))",
+  message: 'Every constructor parameter of a Nest class needs an explicit @Inject(TOKEN).',
+};
+
 const inModule = (suffix) => `src/modules/*/*.${suffix}.ts`;
 
 export default defineConfig(
@@ -82,6 +90,8 @@ export default defineConfig(
       // A file outside every element and file descriptor is outside the architecture.
       'boundaries/no-unknown-files': 'error',
       ...restrict(noDriver, noLambda),
+      // Flat config replaces the base entry, so the libsodium selector is repeated.
+      'no-restricted-syntax': ['error', dynamicLibsodiumImportBan, NEEDS_INJECT],
     },
   },
 
@@ -137,5 +147,5 @@ export default defineConfig(
   // The module file wires the classes together, so it may import the db module but not a driver.
   { files: [inModule('module')], rules: restrict(noDriver, noLambda) },
 
-  { ignores: ['dist/**', 'jest.config.js', 'eslint.config.mjs'] },
+  { ignores: ['dist/**', 'eslint.config.mjs'] },
 );
