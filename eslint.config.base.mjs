@@ -23,6 +23,34 @@ export default defineConfig(
     },
   },
 
+  // Only packages/crypto imports libsodium (.claude/rules/security.md). Its own
+  // config turns this off. A workspace that sets its own no-restricted-imports
+  // or no-restricted-syntax replaces these entries and must repeat the ban.
+  {
+    files: sourceFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['libsodium*', 'react-native-libsodium'],
+              message: 'Only packages/crypto may import libsodium; call @lontrama/crypto instead.',
+            },
+          ],
+        },
+      ],
+      // no-restricted-imports does not see dynamic import().
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportExpression[source.value=/libsodium/]',
+          message: 'Only packages/crypto may import libsodium; call @lontrama/crypto instead.',
+        },
+      ],
+    },
+  },
+
   // Long describe blocks are fine
   {
     files: testFiles,

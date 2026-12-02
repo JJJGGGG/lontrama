@@ -5,6 +5,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 - **From decision:** Only `packages/crypto` imports the crypto library (`project-decisions.md`).
   - **Implications:**
     - Nothing outside `packages/crypto` imports libsodium or implements a crypto primitive (hashing, encryption, key derivation, random key generation); call `packages/crypto`'s functions instead.
+    - Lint enforces the import ban through `no-restricted-imports` (static imports) and `no-restricted-syntax` (dynamic `import()`) in `eslint.config.base.mjs`; any workspace overriding either rule must keep the libsodium ban.
 
 - **From decision:** Everything inside a group is end-to-end encrypted (`project-decisions.md`).
   - **Implications:**
@@ -61,3 +62,4 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - The lint hook still lints a symlink inside the project that points outside it.
     - The lint hook lets an edit through unlinted if its input is malformed.
     - The lint hook has no tests.
+    - The libsodium import ban in lint covers static imports and dynamic `import('...')` with a literal name, in `.ts` and `.tsx` files; a non-literal `import(name)`, `import x = require(...)` and plain `.js`, `.mjs` and `.cjs` files are left to code review and the `security-reviewer` agent (accepted by Claude, not yet by the user).
