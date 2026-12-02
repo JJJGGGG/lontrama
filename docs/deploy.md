@@ -4,7 +4,7 @@ The infrastructure is one CDK stack per environment (`infra/`), only `lontrama-d
 
 ## Prerequisites
 
-- **The Jira card "Set up AWS budget alerts and cost kill switches" is done. It blocks the first deploy.** It covers AWS Organizations with a separate member account for Lontrama workloads, IAM Identity Center (SSO) with MFA, no root or long-lived access keys, a service control policy that allows only us-east-1, the budget alerts, the request-count alarm and the kill switches. This stack creates none of those.
+- **The Jira card "Set up AWS budget alerts and cost kill switches" is done. It blocks the first deploy.** It covers AWS Organizations with a separate member account for Lontrama workloads, IAM Identity Center (SSO) with MFA, no root or long-lived access keys, a service control policy that allows only us-east-1, the budget alerts, the request-count and Aurora alarms and the kill switches. This stack creates none of those.
 - An SSO profile for the **workload member account**, called `lontrama-dev` here. `cdk bootstrap` and every deploy run in that account, never in the management account.
 - Node 24, Docker with buildx, AWS CLI v2, and `npm install` done.
 - There is no custom domain yet; it comes before the auth epic. The API answers on its `execute-api` address.
@@ -173,12 +173,13 @@ Fixed, whatever the traffic:
 | Database storage | under 1 GB at 0.10 per GB | under 0.10 |
 | Final snapshot, only after destroy | about 0.02 per GB; stays until deleted | cents for a small database |
 
-By scenario, fixed costs included:
+By scenario. The first two include the fixed costs; the two worst cases come on top of them:
 
 | Scenario | Assumption | About |
 |---|---|---|
 | Paused | no traffic | 1 |
 | Light beta | database awake 2 hours a day at 0.5 ACU (0.12 per ACU-hour) | 5 |
-| Worst case | database awake all month at 1 ACU (88), 3 requests/s all month on `/health`: API Gateway and Lambda (10; the comment on the throttle rounds it up to 12) and logs (3) | **102** |
+| Worst case: external abuse | 3 requests/s all month on `GET /health`: API Gateway and Lambda (10; the comment on the throttle rounds it up to 12) and logs (3). It can't wake Aurora | **13** |
+| Worst case: a bug of ours | Aurora awake all month at 1 ACU. The Aurora alarm in the budget card catches it | **88** |
 
-Only `GET /health` is public and it never touches the database, so anonymous traffic alone can cost about 13 a month at most, plus the fixed items. The worst case is far above the 20 USD budget, which is what the kill switches of the budget card are for.
+Both at once, with the fixed costs, would be about 102. A database that stays awake is far above the 20 USD budget, which is what the alarms and kill switches of the budget card are for; this stack creates none of them.
