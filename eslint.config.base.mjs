@@ -6,6 +6,12 @@ import tseslint from 'typescript-eslint';
 const sourceFiles = ['**/*.{ts,tsx}'];
 const testFiles = ['**/*.test.{ts,tsx}', '**/*.spec.ts'];
 
+// Exported so a workspace that sets its own no-restricted-imports can repeat the ban.
+export const libsodiumBan = {
+  group: ['libsodium*', 'react-native-libsodium'],
+  message: 'Only packages/crypto may import libsodium; call @lontrama/crypto instead.',
+};
+
 export default defineConfig(
   {
     files: sourceFiles,
@@ -32,12 +38,7 @@ export default defineConfig(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            {
-              group: ['libsodium*', 'react-native-libsodium'],
-              message: 'Only packages/crypto may import libsodium; call @lontrama/crypto instead.',
-            },
-          ],
+          patterns: [libsodiumBan],
         },
       ],
       // no-restricted-imports does not see dynamic import().
