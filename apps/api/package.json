@@ -36,6 +36,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
     "test": "vitest run",
     "db:up": "docker compose --env-file ../../.env up -d",
     "db:down": "docker compose --env-file ../../.env down",

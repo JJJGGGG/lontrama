@@ -24,12 +24,27 @@ export const serializers = {
 // Belt and braces: the serializers above drop headers already.
 const redact = ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'];
 
-export function loggerParams(config: AppConfig, requestId: RequestIdOptions, stream?: DestinationStream): Params {
+// pino-http calls a request "aborted" unless `!req.readableAborted && res.writableEnded`. The Lambda
+// adapter builds a synthetic request that reads as aborted and never ends its response stream, so
+// every successful request would be logged as "request aborted". For it, a response whose headers
+// went out counts as completed.
+export function completionMessage(_req: IncomingMessage, res: ServerResponse): string {
+  return res.headersSent ? 'request completed' : 'request aborted';
+}
+
+export interface LoggerExtras {
+  stream?: DestinationStream;
+  // Overrides pino-http's text for a successful request (lambda.ts passes completionMessage).
+  successMessage?: (req: IncomingMessage, res: ServerResponse) => string;
+}
+
+export function loggerParams(config: AppConfig, requestId: RequestIdOptions, extras: LoggerExtras = {}): Params {
   const options = {
     level: config.logLevel,
     genReqId: createRequestIdGenerator(requestId),
     serializers,
     redact,
+    ...(extras.successMessage ? { customSuccessMessage: extras.successMessage } : {}),
   };
-  return { pinoHttp: stream ? [options, stream] : options };
+  return { pinoHttp: extras.stream ? [options, extras.stream] : options };
 }

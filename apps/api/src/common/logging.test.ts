@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it } from 'vitest';
-import { pathOf, serializers } from './logging';
+import { completionMessage, pathOf, serializers } from './logging';
 
 describe('pathOf', () => {
   it.each([
@@ -36,5 +36,17 @@ describe('serializers', () => {
   it('logs the class name only for an error', () => {
     class DatabaseError extends Error {}
     expect(serializers.err(new DatabaseError('row 42 holds hidden data'))).toEqual({ type: 'DatabaseError' });
+  });
+});
+
+describe('completionMessage', () => {
+  const req = {} as IncomingMessage;
+
+  it('calls a request completed once its response went out', () => {
+    expect(completionMessage(req, { headersSent: true } as ServerResponse)).toBe('request completed');
+  });
+
+  it('still calls a request aborted when no response went out', () => {
+    expect(completionMessage(req, { headersSent: false } as ServerResponse)).toBe('request aborted');
   });
 });
