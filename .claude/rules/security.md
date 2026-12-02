@@ -63,3 +63,13 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - The lint hook lets an edit through unlinted if its input is malformed.
     - The lint hook has no tests.
     - The libsodium import ban in lint covers static imports and dynamic `import('...')` with a literal name, in `.ts` and `.tsx` files; a non-literal `import(name)`, `import x = require(...)` and plain `.js`, `.mjs` and `.cjs` files are left to code review and the `security-reviewer` agent (accepted by Claude, not yet by the user).
+
+- **Decision:** On a device, `wipe` is a JavaScript `fill(0)` (`packages/crypto/src/sodium.native.ts`); proposed by Claude, and the user asked for the fix and its twin tests but has not explicitly accepted the gap.
+  - **Why:** `react-native-libsodium` has no `memzero`, and the alternatives are patching or replacing the library.
+  - **Implications:**
+    - Copies of a key made by the native library or the JavaScript engine are not zeroed.
+
+- **From decision:** Only `packages/crypto` imports the crypto library (`project-decisions.md`).
+  - **Implications:**
+    - The device backend is tested against a fake of `react-native-libsodium` written from its 1.7.0 source (`test-native-fake.ts`), so a version bump needs the fake re-checked against the new source.
+    - The device self-check covers only key generation, encrypt, decrypt and wipe not throwing; key pairs, sealed boxes and hashing are verified only against the fake.

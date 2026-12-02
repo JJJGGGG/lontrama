@@ -1,5 +1,5 @@
-// Node and Jest backend. One of the two files that import libsodium; the other
-// is sodium.native.ts.
+// Node and Jest backend. The device backend is sodium.native.ts; apart from these two, only tests
+// and the test fake import libsodium.
 import libsodium from 'libsodium-wrappers-sumo';
 import type { SodiumBackend } from './sodium-types';
 

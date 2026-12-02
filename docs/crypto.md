@@ -41,3 +41,12 @@ From `.claude/rules/project-decisions.md`; the API above only provides the primi
 ## Errors and secrets
 
 Errors are fixed strings and never include key material. Functions never zero a buffer the caller owns; call `wipe(buffer)` on your own keys. Internally, `unwrapGroupKey` zeroes the opened buffer if its length is wrong.
+
+## On a device
+
+`react-native-libsodium` differs from the Node library, and `sodium.native.ts` adapts it:
+
+- It has no `memzero`, so on a device `wipe` is a JavaScript `fill(0)`: copies made by the native library or the JavaScript engine are not zeroed.
+- Its encryption takes additional data only as a string, so the device backend accepts only ASCII additional data. The version byte is ASCII.
+
+`sodium.native.test.ts` runs the Node and device backends side by side, against a fake of the library (`test-native-fake.ts`).

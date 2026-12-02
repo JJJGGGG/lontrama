@@ -1,3 +1,4 @@
+import libsodium from 'libsodium-wrappers-sumo';
 import { InvalidKeyError } from './errors';
 import {
   generateGroupKey,
@@ -7,7 +8,7 @@ import {
   secretKeyFromBytes,
   wipe,
 } from './keys';
-import { getSodium, ready } from './runtime';
+import { ready } from './runtime';
 import { fromHex } from './test-helpers';
 
 beforeAll(ready);
@@ -26,12 +27,12 @@ describe('key generation', () => {
   it('derives the RFC 7748 public key from the secret key', () => {
     const secret = fromHex('77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a');
     const expected = '8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a';
-    expect(getSodium().crypto_scalarmult_base(secret)).toEqual(fromHex(expected));
+    expect(libsodium.crypto_scalarmult_base(secret)).toEqual(fromHex(expected));
   });
 
   it('matches the public key of a generated pair', () => {
     const pair = generateUserKeyPair();
-    expect(getSodium().crypto_scalarmult_base(pair.secretKey)).toEqual(pair.publicKey);
+    expect(libsodium.crypto_scalarmult_base(pair.secretKey)).toEqual(pair.publicKey);
   });
 });
 
