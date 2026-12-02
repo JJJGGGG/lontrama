@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const APP_CONFIG = Symbol('APP_CONFIG');
+
 export interface AppConfig {
   nodeEnv: 'development' | 'test' | 'production';
   port: number;

@@ -1,0 +1,23 @@
+# Local Postgres only. Run through the npm scripts, which pass the root env file:
+#   npm run db:up -w @lontrama/api
+services:
+  postgres:
+    # Same major as the Aurora PostgreSQL engine planned for step 9. If the RDS Data API
+    # turns out not to support Aurora 17, drop this to 16 (.claude/rules/api-architecture.md).
+    image: postgres:17
+    ports:
+      - '127.0.0.1:5432:5432'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in the root env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the root env file}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in the root env file}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
