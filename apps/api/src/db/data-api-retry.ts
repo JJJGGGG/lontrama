@@ -17,8 +17,11 @@ const isResuming = (error: unknown) => error instanceof Error && error.name === 
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-async function retryWhileResuming<T>(attempt: () => Promise<T>): Promise<T> {
-  const deadline = Date.now() + RESUME_RETRY_DEADLINE_MS;
+export async function retryWhileResuming<T>(
+  attempt: () => Promise<T>,
+  deadlineMs: number = RESUME_RETRY_DEADLINE_MS,
+): Promise<T> {
+  const deadline = Date.now() + deadlineMs;
   for (;;) {
     try {
       return await attempt();

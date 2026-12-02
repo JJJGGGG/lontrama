@@ -43,6 +43,7 @@
     "db:up": "docker compose --env-file ../../.env up -d",
     "db:down": "docker compose --env-file ../../.env down",
     "db:generate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs migrate"
+    "db:migrate": "node --env-file=../../.env ../../node_modules/drizzle-kit/bin.cjs migrate",
+    "db:migrate:aws": "node scripts/migrate-data-api.mjs"
   }
 }
