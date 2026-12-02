@@ -50,3 +50,5 @@ Errors are fixed strings and never include key material. Functions never zero a 
 - Its encryption takes additional data only as a string, so the device backend accepts only ASCII additional data. The version byte is ASCII.
 
 `sodium.native.test.ts` runs the Node and device backends side by side, against a fake of the library (`test-native-fake.ts`).
+
+On a device, the app's development self-check compares against values computed in Node, exported as `@lontrama/crypto/self-check-fixtures` (test keys only).

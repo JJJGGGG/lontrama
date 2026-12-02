@@ -1,41 +1,50 @@
-import type { GroupKey } from '@lontrama/crypto';
-import { errorClassOf, type SelfCheckResult } from './model';
-
-/** The @lontrama/crypto functions the check uses, passed in so tests don't load libsodium. */
-export interface CryptoPort {
-  ready(): Promise<void>;
-  generateGroupKey(): GroupKey;
-  encrypt(key: GroupKey, plaintext: Uint8Array): Uint8Array;
-  decrypt(key: GroupKey, envelope: Uint8Array): Uint8Array;
-  wipe(buffer: Uint8Array): void;
-}
+import type { SelfCheckFixtures } from '@lontrama/crypto/self-check-fixtures';
+import {
+  fingerprintPasses,
+  fixedEnvelopePasses,
+  roundTripPasses,
+  wrapPasses,
+  type CryptoPort,
+} from './checks';
+import { errorClassOf, type CheckName, type SelfCheckResult } from './model';
 
 export interface CryptoSelfCheckService {
   run(): Promise<SelfCheckResult>;
 }
 
-const PROBE = 'lontrama self-check';
+type Step = [CheckName, () => boolean | Promise<boolean>];
 
-function roundTrip(crypto: CryptoPort, key: GroupKey): SelfCheckResult {
-  const envelope = crypto.encrypt(key, new TextEncoder().encode(PROBE));
-  const text = new TextDecoder().decode(crypto.decrypt(key, envelope));
-  return text === PROBE ? { ok: true } : { ok: false, errorClass: 'RoundTripMismatch' };
+function stepsFor(crypto: CryptoPort, fixtures: SelfCheckFixtures): Step[] {
+  return [
+    ['ready', () => crypto.ready().then(() => true)],
+    ['round-trip', () => roundTripPasses(crypto)],
+    ['wrap', () => wrapPasses(crypto)],
+    ['fingerprint', () => fingerprintPasses(crypto, fixtures.fingerprint)],
+    ['fixed-envelope', () => fixedEnvelopePasses(crypto, fixtures.envelope)],
+  ];
 }
 
-export function createCryptoSelfCheckService(crypto: CryptoPort): CryptoSelfCheckService {
+/** The error class of a failed step, or undefined if it passed. */
+async function failureOf(passes: Step[1]): Promise<string | undefined> {
+  try {
+    return (await passes()) ? undefined : 'Mismatch';
+  } catch (error) {
+    return errorClassOf(error);
+  }
+}
+
+export function createCryptoSelfCheckService(
+  crypto: CryptoPort,
+  fixtures: SelfCheckFixtures,
+): CryptoSelfCheckService {
   return {
     async run() {
-      try {
-        await crypto.ready();
-        const key = crypto.generateGroupKey();
-        try {
-          return roundTrip(crypto, key);
-        } finally {
-          crypto.wipe(key);
-        }
-      } catch (error) {
-        return { ok: false, errorClass: errorClassOf(error) };
+      // In order: every check needs ready(). Stopping at the first failure reports one cause.
+      for (const [check, passes] of stepsFor(crypto, fixtures)) {
+        const errorClass = await failureOf(passes);
+        if (errorClass) return { ok: false, check, errorClass };
       }
+      return { ok: true };
     },
   };
 }

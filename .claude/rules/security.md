@@ -82,4 +82,5 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 - **From decision:** Only `packages/crypto` imports the crypto library (`project-decisions.md`).
   - **Implications:**
     - The device backend is tested against a fake of `react-native-libsodium` written from its 1.7.0 source (`test-native-fake.ts`), so a version bump needs the fake re-checked against the new source.
-    - The device self-check covers only key generation, encrypt, decrypt and wipe not throwing; key pairs, sealed boxes and hashing are verified only against the fake.
+    - The device self-check covers encrypt and decrypt, wrapping and unwrapping a group key, a known-answer fingerprint, decrypting an envelope made in Node, and `wipe` not throwing (not that memory was zeroed).
+    - Its fixed values (`self-check-fixtures.ts`) are made-up test keys, never real ones, and are also inside release bundles; accepted by the user.

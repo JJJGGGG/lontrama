@@ -22,7 +22,7 @@ function SelfCheckResult() {
       <AppText variant="heading" accessibilityRole="header">
         {t.selfCheck.title}
       </AppText>
-      <AppText tone={tone}>{data && !data.ok ? `${text}: ${data.errorClass}` : text}</AppText>
+      <AppText tone={tone}>{data && !data.ok ? `${text}: ${data.check} (${data.errorClass})` : text}</AppText>
     </View>
   );
 }

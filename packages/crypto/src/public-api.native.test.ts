@@ -1,6 +1,20 @@
 // The package's public functions running on the device backend, as the app uses them.
-import { decrypt, encrypt, generateGroupKey, generateUserKeyPair, ready, unwrapGroupKey, wipe, wrapGroupKey } from './index';
+import {
+  decrypt,
+  encrypt,
+  fingerprint,
+  generateGroupKey,
+  generateUserKeyPair,
+  groupKeyFromBytes,
+  publicKeyFromBytes,
+  ready,
+  unwrapGroupKey,
+  wipe,
+  wrapGroupKey,
+} from './index';
+import { selfCheckFixtures } from './self-check-fixtures';
 import { nativeFake } from './test-native-fake';
+import { bytes } from './test-helpers';
 
 jest.mock('react-native-libsodium', () => ({
   __esModule: true,
@@ -30,5 +44,13 @@ describe('public API on the device backend', () => {
     const recipient = generateUserKeyPair();
     const key = generateGroupKey();
     expect(unwrapGroupKey(wrapGroupKey(key, recipient.publicKey), recipient)).toEqual(key);
+  });
+
+  it('matches the Node fingerprint and decrypts the Node envelope', () => {
+    const { publicKeyBytes, display, qr } = selfCheckFixtures.fingerprint;
+    expect(fingerprint(publicKeyFromBytes(Uint8Array.from(publicKeyBytes)))).toEqual({ display, qr });
+    const { groupKeyBytes, sealedBytes, plaintext } = selfCheckFixtures.envelope;
+    const key = groupKeyFromBytes(Uint8Array.from(groupKeyBytes));
+    expect(decrypt(key, Uint8Array.from(sealedBytes))).toEqual(bytes(plaintext));
   });
 });

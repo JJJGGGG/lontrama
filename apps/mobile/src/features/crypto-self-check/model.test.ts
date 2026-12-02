@@ -1,4 +1,4 @@
-import { errorClassOf, viewOf } from './model';
+import { errorClassOf, sameBytes, viewOf } from './model';
 
 describe('errorClassOf', () => {
   it('returns the class name of an error', () => {
@@ -17,6 +17,14 @@ describe('viewOf', () => {
   it('is running until the result arrives, then ok or failed', () => {
     expect(viewOf(undefined)).toBe('running');
     expect(viewOf({ ok: true })).toBe('ok');
-    expect(viewOf({ ok: false, errorClass: 'TypeError' })).toBe('failed');
+    expect(viewOf({ ok: false, check: 'wrap', errorClass: 'TypeError' })).toBe('failed');
+  });
+});
+
+describe('sameBytes', () => {
+  it('compares length and every byte', () => {
+    expect(sameBytes(new Uint8Array([1, 2]), new Uint8Array([1, 2]))).toBe(true);
+    expect(sameBytes(new Uint8Array([1, 2]), new Uint8Array([1, 3]))).toBe(false);
+    expect(sameBytes(new Uint8Array([1]), new Uint8Array([1, 2]))).toBe(false);
   });
 });
