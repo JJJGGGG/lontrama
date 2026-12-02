@@ -45,7 +45,7 @@ describe('loadEnv', () => {
     ['PORT', '0'],
     ['PORT', 'abc'],
     ['LOG_LEVEL', 'verbose'],
-    ['DB_DRIVER', 'data-api'],
+    ['DB_DRIVER', 'mysql'],
     ['DATABASE_URL', 'http://localhost/db'],
     ['TRUST_PROXY_HOPS', '-1'],
     ['CORS_ORIGINS', '*'],
@@ -53,6 +53,35 @@ describe('loadEnv', () => {
     ['CORS_ORIGINS', 'https://a.example/'],
   ])('rejects %s=%s', (name, value) => {
     expect(() => loadEnv({ ...valid, [name]: value })).toThrow(EnvError);
+  });
+
+  const dataApi = {
+    NODE_ENV: 'production',
+    DB_DRIVER: 'data-api',
+    DB_RESOURCE_ARN: 'arn:cluster',
+    DB_SECRET_ARN: 'arn:secret',
+    DB_NAME: 'app',
+  };
+
+  it('configures the Data API driver without a DATABASE_URL', () => {
+    const config = loadEnv(dataApi);
+    expect(config).toMatchObject({
+      dbDriver: 'data-api',
+      dbResourceArn: 'arn:cluster',
+      dbSecretArn: 'arn:secret',
+      dbName: 'app',
+    });
+    expect(config).not.toHaveProperty('databaseUrl');
+  });
+
+  it.each(['DB_RESOURCE_ARN', 'DB_SECRET_ARN', 'DB_NAME'])('refuses the Data API driver without %s', (name) => {
+    const env: Record<string, string | undefined> = { ...dataApi };
+    delete env[name];
+    expect(() => loadEnv(env)).toThrow(new RegExp(name));
+  });
+
+  it('names every problem at once, whichever part of the environment it is in', () => {
+    expect(() => loadEnv({ DB_DRIVER: 'data-api' })).toThrow(/NODE_ENV.*DB_RESOURCE_ARN/);
   });
 
   it('never echoes values in the error', () => {

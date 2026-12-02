@@ -20,7 +20,7 @@ const restrictValues = (...patterns) => ({
 
 const DB_ONLY_IN_REPOSITORY = 'Only a repository file imports the db client or drizzle-orm.';
 const LAMBDA_ONLY_IN_LAMBDA_TS = 'Only src/lambda.ts imports Lambda packages.';
-const drizzle = ['drizzle-orm', 'drizzle-orm/*', 'pg', 'pg/*'];
+const drizzle = ['drizzle-orm', 'drizzle-orm/*', 'pg', 'pg/*', '@aws-sdk/client-rds-data'];
 const dbFolder = ['**/db', '**/db/**'];
 const lambdaPackages = [
   '@codegenie/*',

@@ -55,6 +55,20 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
     - The db client picks the driver in one file (`src/db/client.ts`); the pool connects on the first query, so the app starts without a database.
     - The app does not run migrations at startup; step 9 decides how they run.
 
+## Data API
+
+- **Decision:** `DB_DRIVER=data-api` reaches Aurora through the RDS Data API, with `DB_RESOURCE_ARN`, `DB_SECRET_ARN` and `DB_NAME` instead of `DATABASE_URL`. (user)
+  - **Why:** Lambda has no VPC access, and the Data API is plain HTTPS.
+  - **Implications:**
+    - `Db` is the type both drivers share, but the shape of a raw `db.execute()` result differs between them, and the tests mock the Data API, so real result shapes and types are checked after the first deploy.
+
+- **Decision:** The db client retries `ExecuteStatement` and `BeginTransaction`, and only on `DatabaseResumingException`, every 2 s with no attempt starting after 20 s; it never retries a commit or a rollback. (scope and the 20 s: user; the 2 s: Claude)
+  - **Why:** A paused cluster takes about 15 s to resume, and the first request should succeed when it can.
+  - **Implications:**
+    - That the statement did not run is our reading of the API reference, which says the request "was cancelled" and to "wait a few seconds and try again", not an explicit guarantee; it is checked in the post-deploy list, and if it is wrong a retry could apply a write twice.
+    - A cluster paused for more than a day can take longer than the deadline, so that request fails and a later one succeeds.
+    - A retry resends the same command object, so a `.prepare()`d query must not be shared between concurrent requests (Claude).
+
 ## Configuration, security and logging
 
 - **Decision:** The environment is validated with zod at startup, and the app refuses to start if a variable is missing or wrong. Errors name variables and reasons, never values. (user)

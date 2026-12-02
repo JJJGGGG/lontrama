@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@aws-sdk/client-rds-data": "^3.1184.0",
     "@codegenie/serverless-express": "^5.0.0",
     "@lontrama/contracts": "*",
     "@nestjs/common": "^12.6.3",

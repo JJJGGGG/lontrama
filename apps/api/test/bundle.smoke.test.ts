@@ -144,7 +144,7 @@ describe('main.mjs', () => {
   it('refuses to start without its variables, and names them', async () => {
     const run = start('main.mjs', {});
     expect(await run.exited).not.toBe(0);
-    for (const name of ['NODE_ENV', 'DB_DRIVER', 'DATABASE_URL']) expect(run.output()).toContain(name);
+    for (const name of ['NODE_ENV', 'DB_DRIVER']) expect(run.output()).toContain(name);
   });
 
   it('refuses to start on a wrong value without echoing it', async () => {
@@ -188,6 +188,21 @@ describe('lambda.mjs', () => {
     expect(JSON.parse(results[0]?.body ?? '{}')).toMatchObject({ status: 'ok' });
   }, 30_000);
 
+  // Builds the Data API client from the bundle; /health sends nothing to AWS.
+  it('starts with the Data API driver', async () => {
+    const env = {
+      NODE_ENV: 'test',
+      DB_DRIVER: 'data-api',
+      DB_RESOURCE_ARN: 'arn:cluster',
+      DB_SECRET_ARN: 'arn:secret',
+      DB_NAME: 'app',
+      AWS_REGION: 'us-east-1',
+    };
+    const { code, results } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')], env);
+    expect(code).toBe(0);
+    expect(results[0]?.statusCode).toBe(200);
+  }, 30_000);
+
   it('logs a successful request as completed, not aborted', async () => {
     const { output } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')]);
     expect(output).toContain('"msg":"request completed"');
@@ -210,6 +225,6 @@ describe('lambda.mjs', () => {
   it('fails the invocation on a wrong environment and names the variables', async () => {
     const { code, output } = await invokeLambda([apiEvent('/health', '9.9.9.9', 'rid-1')], {});
     expect(code).not.toBe(0);
-    expect(output).toContain('DATABASE_URL');
+    expect(output).toContain('DB_DRIVER');
   }, 30_000);
 });
