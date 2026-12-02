@@ -53,6 +53,7 @@ The CDK app in `infra/`. The project-wide decisions are in `project-decisions.md
   - **Why:** The timeout stays under HTTP API's 30 s and leaves 8 s after the 20 s of resume retries.
   - **Implications:**
     - CDK reads only a root `.dockerignore` by itself, so `lib/build-context.ts` passes it the lines of `apps/api/Dockerfile.dockerignore`; a new secret file name goes into that list and into `test/build-context.test.ts`.
+    - The list has no `!` lines, because one that matches at any depth re-includes files from `infra/cdk.out`, which then copies itself into itself (Claude).
     - Deploys go through `npm run deploy`, which turns off build attestations (Claude).
 
 - **Decision:** The function's role allows only the Data API on the cluster, reading its secret and writing its own logs, written out as statements. (user; leaving out `BatchExecuteStatement` is Claude's, from a security review)
