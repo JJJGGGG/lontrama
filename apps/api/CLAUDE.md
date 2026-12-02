@@ -16,6 +16,14 @@ From the repo root, add `-w @lontrama/api`, or run them from this folder:
   - Container server: `docker run --rm -p 3000:3000 --env-file .env --entrypoint node lontrama-api /var/task/main.mjs`
   - Lambda, with the runtime emulator in the base image: `docker run --rm -p 9000:8080 --env-file .env lontrama-api`, then post an HTTP API v2 event to `http://localhost:9000/2015-03-31/functions/function/invocations`.
 
+## Pinning the base images (not done, on purpose)
+
+The Dockerfile's two `FROM` images float on their tags (`.claude/rules/api-architecture.md`). To pin them by digest (fish):
+
+1. `docker buildx imagetools inspect public.ecr.aws/lambda/nodejs:24` and `docker buildx imagetools inspect node:24-slim`; copy each `Digest: sha256:…` line.
+2. In `apps/api/Dockerfile`, change each `FROM` to `<image>:<tag>@sha256:<digest>`. Pin the final stage first: it is the one that ships.
+3. Cost: base-image security updates stop until the digests are bumped. A `docker` entry for `/apps/api` in `.github/dependabot.yml` can open those bumps as pull requests.
+
 ## Health checks
 
 - `GET /health` is liveness: it never touches the database.

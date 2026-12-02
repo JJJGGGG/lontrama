@@ -47,7 +47,7 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Why:** It keeps the backend portable, as `project-decisions.md` requires.
   - **Implications:**
     - The final stage is `public.ecr.aws/lambda/nodejs:24` holding only the two bundles: no `node_modules`, no dev dependencies, no sourcemaps, and a numeric non-root user.
-    - The base images float on their tags; pinning them by digest is left open.
+    - The base images float on their tags; see the accepted risk below.
 
 - **Decision:** Local Postgres runs in docker compose as `postgres:17`, the major version of the Aurora PostgreSQL engine planned for step 9. If step 9 finds the RDS Data API doesn't support Aurora 17, compose drops to 16. (user)
   - **Why:** Development should match the engine it deploys to.
@@ -104,3 +104,9 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Why:** The tests read the logs, add routes that fail on purpose, and bundle a fixture entry; Lambda supplies the platform request id and log text.
   - **Implications:**
     - The test hooks widen the production surface slightly; only the two entry points and the tests call them.
+
+- **Decision:** The Dockerfile's base images (`node:24-slim` and `public.ecr.aws/lambda/nodejs:24`) float on their tags and are not pinned by digest for now. (user)
+  - **Why:** A digest freezes the image, so base-image security updates stop until someone bumps it by hand; the user chose to defer that until there is a process for it.
+  - **Implications:**
+    - Two builds of the same commit can differ when a base image is updated.
+    - How to pin later, and what it costs, is in `apps/api/CLAUDE.md`. If the images are pinned, pin the final stage (the one that ships) first.
