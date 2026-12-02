@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Lontrama",
+    "slug": "lontrama",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "lontrama",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.jjjgggg.lontrama"
+    },
+    "android": {
+      "versionCode": 1,
+      "package": "com.jjjgggg.lontrama",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F4F6F8",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
