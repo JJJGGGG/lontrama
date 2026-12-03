@@ -1,15 +1,16 @@
 // PostToolUse hook: lints the file Claude just edited with the ESLint config of the
 // workspace that owns it (nearest package.json), or the root config for root-level files.
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 const CONFIG_NAMES = ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts'];
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
-const projectDir = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
-const file = resolve(projectDir, JSON.parse(input).tool_input?.file_path ?? '');
+// Both are real paths, so a symlink is judged by what it points to.
+const projectDir = toRealPath(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+const file = toRealPath(resolve(projectDir, readFilePath(input)));
 
 if (!/\.(c|m)?(t|j)sx?$/.test(file) || !isLintable(file)) process.exit(0);
 
@@ -26,8 +27,35 @@ try {
   });
 } catch (error) {
   const output = `${error.stdout ?? ''}${error.stderr ?? ''}`;
-  process.stderr.write(output || `eslint could not run: ${error.message}\n`);
-  process.exit(2); // exit code 2 = Claude sees the output and must fix it
+  fail(output || `eslint could not run: ${error.message}\n`);
+}
+
+// An edit that can't be checked is reported, never let through silently. The message
+// leaves out the raw input, which holds the contents of the edited file.
+function readFilePath(raw) {
+  let path;
+  try {
+    path = JSON.parse(raw)?.tool_input?.file_path;
+  } catch {
+    // not JSON: reported below
+  }
+  if (typeof path !== 'string' || path === '') {
+    fail('lint hook: expected JSON with a non-empty string tool_input.file_path on stdin; the edit was not linted.\n');
+  }
+  return path;
+}
+
+function toRealPath(path) {
+  try {
+    return realpathSync(path);
+  } catch (error) {
+    return fail(`lint hook: could not resolve ${path} (${error.code}); the edit was not linted.\n`);
+  }
+}
+
+function fail(message) {
+  process.stderr.write(message);
+  process.exit(2); // exit code 2 = Claude sees the message and must act on it
 }
 
 // Linting runs the ESLint config, and the config can import any file. Skip the config
@@ -37,7 +65,7 @@ try {
 function isLintable(path) {
   const rel = relative(projectDir, path);
   const parts = rel.split(sep);
-  if (rel.startsWith('..') || parts.includes('node_modules')) return false;
+  if (parts[0] === '..' || parts.includes('node_modules')) return false;
   if (/^eslint\.config\./.test(basename(path))) return false;
   return !rel.startsWith(join('.claude', 'hooks') + sep);
 }
