@@ -137,6 +137,15 @@ for (const config of ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cj
   });
 }
 
+for (const path of ['..foo.js', '..dir/index.js']) {
+  test(`lints ${path}, whose name only starts with two dots`, (t) => {
+    const project = makeProject(t);
+    const file = join(project.root, path);
+    write(file);
+    assertLinted(project, edit(project, file), { file, cwd: project.root });
+  });
+}
+
 test('resolves a relative path against the project directory', (t) => {
   const project = makeProject(t);
   const file = join(project.root, 'index.js');

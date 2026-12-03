@@ -65,7 +65,7 @@ function fail(message) {
 function isLintable(path) {
   const rel = relative(projectDir, path);
   const parts = rel.split(sep);
-  if (rel.startsWith('..') || parts.includes('node_modules')) return false;
+  if (parts[0] === '..' || parts.includes('node_modules')) return false;
   if (/^eslint\.config\./.test(basename(path))) return false;
   return !rel.startsWith(join('.claude', 'hooks') + sep);
 }
