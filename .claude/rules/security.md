@@ -74,7 +74,6 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - The reviewer agents' read-only command list is an instruction only, because the agent `tools:` frontmatter can't restrict Bash commands.
     - Skipping `eslint.config.*` and `.claude/hooks/` in the lint hook only delays their execution: the next lint runs an edited ESLint config, and an edited hook runs on its next matching tool call, so review changes to these files before continuing.
     - The lint hook still lints a symlink inside the project that points outside it.
-    - The lint hook lets an edit through unlinted if its input is malformed.
     - The libsodium import ban in lint covers static imports and dynamic `import('...')` with a literal name, in `.ts` and `.tsx` files; a non-literal `import(name)`, `import x = require(...)` and plain `.js`, `.mjs` and `.cjs` files are left to code review and the `security-reviewer` agent (accepted by Claude, not yet by the user).
 
 - **Decision:** On a device, `wipe` stays a JavaScript `fill(0)` (`packages/crypto/src/sodium.native.ts`), and `react-native-libsodium` is not patched; decided by the user.

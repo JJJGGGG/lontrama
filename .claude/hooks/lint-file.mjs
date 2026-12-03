@@ -9,7 +9,7 @@ const CONFIG_NAMES = ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cj
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 const projectDir = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
-const file = resolve(projectDir, JSON.parse(input).tool_input?.file_path ?? '');
+const file = resolve(projectDir, readFilePath(input));
 
 if (!/\.(c|m)?(t|j)sx?$/.test(file) || !isLintable(file)) process.exit(0);
 
@@ -26,8 +26,27 @@ try {
   });
 } catch (error) {
   const output = `${error.stdout ?? ''}${error.stderr ?? ''}`;
-  process.stderr.write(output || `eslint could not run: ${error.message}\n`);
-  process.exit(2); // exit code 2 = Claude sees the output and must fix it
+  fail(output || `eslint could not run: ${error.message}\n`);
+}
+
+// An edit that can't be checked is reported, never let through silently. The message
+// leaves out the raw input, which holds the contents of the edited file.
+function readFilePath(raw) {
+  let path;
+  try {
+    path = JSON.parse(raw)?.tool_input?.file_path;
+  } catch {
+    // not JSON: reported below
+  }
+  if (typeof path !== 'string' || path === '') {
+    fail('lint hook: expected JSON with a non-empty string tool_input.file_path on stdin; the edit was not linted.\n');
+  }
+  return path;
+}
+
+function fail(message) {
+  process.stderr.write(message);
+  process.exit(2); // exit code 2 = Claude sees the message and must act on it
 }
 
 // Linting runs the ESLint config, and the config can import any file. Skip the config

@@ -173,7 +173,35 @@ test('fails when ESLint is not installed', (t) => {
   assert.match(result.stderr, /eslint/);
 });
 
-test('skips input without a file path', (t) => {
+const unusable = [
+  '',
+  'not json',
+  '{"tool_input":',
+  'null',
+  '42',
+  '[]',
+  '{}',
+  '{"tool_input":null}',
+  '{"tool_input":{}}',
+  '{"tool_input":{"file_path":null}}',
+  '{"tool_input":{"file_path":""}}',
+  '{"tool_input":{"file_path":42}}',
+  '{"tool_input":{"file_path":["index.js"]}}',
+];
+
+for (const raw of unusable) {
+  test(`fails on unusable input ${JSON.stringify(raw)}`, (t) => {
+    const project = makeProject(t);
+    const result = runHook(project, raw);
+    assert.equal(result.status, FAILED);
+    assert.match(result.stderr, /^lint hook: .*not linted/);
+    assert.deepEqual(eslintRuns(project), []);
+  });
+}
+
+test('keeps the raw input out of the error message', (t) => {
   const project = makeProject(t);
-  assertSkipped(project, runHook(project, '{}'));
+  const result = runHook(project, 'SECRET-CONTENT');
+  assert.equal(result.status, FAILED);
+  assert.doesNotMatch(result.stderr, /SECRET-CONTENT/);
 });
