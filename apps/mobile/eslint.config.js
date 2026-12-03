@@ -1,7 +1,9 @@
+/* global __dirname */
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const boundaries = require('eslint-plugin-boundaries');
+const { SWAPS } = require('./scripts/variant-swaps');
 
 // Import patterns for no-restricted-imports, each in relative and `@/` alias form.
 const apiAccess = ['**/api/*', '@/api/*'];
@@ -54,6 +56,30 @@ const noApi = ban(apiAccess, API_ONLY_IN_REPOSITORY);
 const noTestHelpers = ban(testHelpers, TEST_HELPERS_ONLY_IN_TESTS);
 const tests = ['**/*.test.ts', '**/*.test.tsx'];
 
+// Build variants (docs/build-variants.md)
+const SEAM_TYPES_ONLY = 'variant-seam.ts is the inert production version: type imports only.';
+const VARIANT_IMPORTS = 'Variants import only types from src/, plus values from the folder of the feature they swap.';
+const swappedFeatures = [
+  ...new Set(
+    Object.values(SWAPS)
+      .flatMap((table) => Object.keys(table))
+      .flatMap((real) => real.match(/^src\/features\/([^/]+)\//)?.[1] ?? []),
+  ),
+];
+const typeImportsOnly = (regex, message) => ({
+  '@typescript-eslint/no-restricted-imports': ['error', { patterns: [{ regex, message, allowTypeImports: true }] }],
+});
+const DYNAMIC_IMPORT = "ImportExpression, CallExpression[callee.name='require']";
+const SRC_IMPORT = '^(@/|(\\.\\./)+src/)';
+const variantReadBan = {
+  selector: "Identifier[name='BUILD_VARIANT'], Literal[value='BUILD_VARIANT']",
+  message: 'src/ never reads BUILD_VARIANT; variant behavior lives in variants/.',
+};
+// Flat config replaces no-restricted-syntax per file, so every block repeats the libsodium bans.
+const restrictSyntax = (...selectors) => ({
+  'no-restricted-syntax': ['error', dynamicLibsodiumImportBan, requireLibsodiumBan, ...selectors],
+});
+
 // Folders by type. First match wins, so specific paths come first.
 const elements = [
   { type: 'app', pattern: 'src/app' },
@@ -105,12 +131,12 @@ module.exports = defineConfig([
   // No libsodium outside packages/crypto, wherever no block below sets its own patterns
   {
     files: ['**/*.{ts,tsx}'],
-    rules: { ...restrict(), 'no-restricted-syntax': ['error', dynamicLibsodiumImportBan, requireLibsodiumBan] },
+    rules: { ...restrict(), ...restrictSyntax() },
   },
 
   // Size and complexity: strict for logic (complexity 8, 40 lines per function)
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'variants/**/*.{ts,tsx}'],
     rules: {
       complexity: ['error', 8],
       'max-depth': ['error', 3],
@@ -121,7 +147,7 @@ module.exports = defineConfig([
 
   // Screens and components: JSX inflates both numbers
   {
-    files: ['src/app/**/*.tsx', 'src/components/**/*.tsx', 'src/features/*/components/**/*.tsx'],
+    files: ['src/app/**/*.tsx', 'src/components/**/*.tsx', 'src/features/*/components/**/*.tsx', 'variants/**/*.tsx'],
     rules: {
       complexity: ['error', 12],
       'max-lines-per-function': ['error', { max: 100, skipBlankLines: true, skipComments: true }],
@@ -240,6 +266,39 @@ module.exports = defineConfig([
     ],
     rules: restrict(noApi, noTestHelpers),
   },
+
+  // Build variants: src/ never knows they exist
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'import/no-restricted-paths': [
+        'error',
+        { basePath: __dirname, zones: [{ target: './src', from: './variants', message: 'src/ never imports a variant.' }] },
+      ],
+      ...restrictSyntax(variantReadBan),
+    },
+  },
+  {
+    files: ['src/features/*/variant-seam.ts'],
+    rules: {
+      ...typeImportsOnly('.', SEAM_TYPES_ONLY),
+      ...restrictSyntax(variantReadBan, { selector: DYNAMIC_IMPORT, message: SEAM_TYPES_ONLY }),
+    },
+  },
+  {
+    files: ['variants/**/*.{ts,tsx}'],
+    rules: typeImportsOnly(SRC_IMPORT, VARIANT_IMPORTS),
+  },
+  {
+    // The import rule above sees only static imports
+    files: ['variants/**/*.{ts,tsx}'],
+    ignores: tests,
+    rules: restrictSyntax({ selector: DYNAMIC_IMPORT, message: 'Variants use static imports only, so lint can check them.' }),
+  },
+  ...swappedFeatures.map((name) => ({
+    files: [`variants/*/features/${name}/**/*.{ts,tsx}`],
+    rules: typeImportsOnly(`${SRC_IMPORT}(?!features/${name}/(?!(index|variant-seam)$))`, VARIANT_IMPORTS),
+  })),
 
   // Screen-level flow tests render routes; component tests live next to the component.
   // jest.mock() and jest.requireActual() are calls, not imports, so they stay allowed.

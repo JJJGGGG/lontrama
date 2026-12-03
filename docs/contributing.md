@@ -18,7 +18,7 @@
 
 ## Checks
 
-- **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --silent`, then a gitleaks scan of the full git history with `.gitleaks.toml`.
+- **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --silent`, `npm run check:release -w @lontrama/mobile` (`docs/build-variants.md`), then a gitleaks scan of the full git history with `.gitleaks.toml`.
 - **CodeQL:** `.github/workflows/codeql.yml` analyzes JavaScript and TypeScript on every pull request to `main` and `release` and once a week. Its check is named `Analyze (javascript-typescript)`. GitHub's CodeQL default setup stays off, because it would conflict with this workflow.
 - **Required checks:** a pull request merges only when `checks` and `Analyze (javascript-typescript)` pass (branch protection on `main` and `release`, set by the repo owner by hand).
 - **Dependabot:** `.github/dependabot.yml` opens weekly pull requests for npm (minor and patch updates grouped) and for GitHub Actions.

@@ -4,12 +4,15 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
+    "start": "BUILD_VARIANT= expo start",
+    "start:dev": "BUILD_VARIANT=development expo start --clear",
+    "android": "BUILD_VARIANT= expo run:android",
+    "android:dev": "BUILD_VARIANT=development expo run:android",
+    "ios": "BUILD_VARIANT= expo run:ios",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "check:release": "node scripts/check-release-bundle.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

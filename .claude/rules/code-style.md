@@ -3,6 +3,7 @@ paths:
   - "apps/*/src/**"
   - "packages/*/src/**"
   - "apps/mobile/app/**"
+  - "apps/mobile/variants/**"
   - "infra/**/*.ts"
 ---
 # Code style

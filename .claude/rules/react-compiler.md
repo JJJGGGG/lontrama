@@ -3,6 +3,7 @@ name: react-compiler
 description: React Compiler is on; patterns its lint requires (Animated.Value creation, no setState in effects).
 paths:
   - "apps/mobile/src/**/*.tsx"
+  - "apps/mobile/variants/**/*.tsx"
 ---
 
 # React Compiler
