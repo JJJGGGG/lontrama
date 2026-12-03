@@ -37,6 +37,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --silent
+      - name: Check that dev-only code stays out of the release bundle
+        run: npm run check:release -w @lontrama/mobile
       - name: Install gitleaks (pinned version, hardcoded SHA-256)
         run: |
           set -euo pipefail

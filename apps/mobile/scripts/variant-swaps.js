@@ -6,4 +6,8 @@ const SWAPS = {
   },
 };
 
-module.exports = { SWAPS };
+// Features whose code must never reach production. Production may bundle only their index.ts and
+// variant-seam.ts; check-release-bundle.js verifies it.
+const DEV_ONLY_FEATURES = ['showcase'];
+
+module.exports = { DEV_ONLY_FEATURES, SWAPS };

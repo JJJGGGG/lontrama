@@ -11,7 +11,8 @@
     "ios": "BUILD_VARIANT= expo run:ios",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "check:release": "node scripts/check-release-bundle.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
