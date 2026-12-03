@@ -1,15 +1,16 @@
 // PostToolUse hook: lints the file Claude just edited with the ESLint config of the
 // workspace that owns it (nearest package.json), or the root config for root-level files.
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 const CONFIG_NAMES = ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts'];
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
-const projectDir = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
-const file = resolve(projectDir, readFilePath(input));
+// Both are real paths, so a symlink is judged by what it points to.
+const projectDir = toRealPath(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+const file = toRealPath(resolve(projectDir, readFilePath(input)));
 
 if (!/\.(c|m)?(t|j)sx?$/.test(file) || !isLintable(file)) process.exit(0);
 
@@ -42,6 +43,14 @@ function readFilePath(raw) {
     fail('lint hook: expected JSON with a non-empty string tool_input.file_path on stdin; the edit was not linted.\n');
   }
   return path;
+}
+
+function toRealPath(path) {
+  try {
+    return realpathSync(path);
+  } catch (error) {
+    return fail(`lint hook: could not resolve ${path} (${error.code}); the edit was not linted.\n`);
+  }
 }
 
 function fail(message) {

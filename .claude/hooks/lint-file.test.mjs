@@ -2,7 +2,16 @@
 // and checks the exit code: 2 reports the edit back to Claude, 0 lets it pass. The project
 // has a fake eslint that logs each run, because a skipped file and a clean file both exit 0.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -204,4 +213,77 @@ test('keeps the raw input out of the error message', (t) => {
   const result = runHook(project, 'SECRET-CONTENT');
   assert.equal(result.status, FAILED);
   assert.doesNotMatch(result.stderr, /SECRET-CONTENT/);
+});
+
+// `path` and `target` are relative to the project, and `target` may leave it.
+function link(project, path, target) {
+  const from = join(project.root, path);
+  mkdirSync(dirname(from), { recursive: true });
+  symlinkSync(join(project.root, target), from);
+  return from;
+}
+
+const skippedLinks = [
+  ['a symlink to a file outside the project', { path: 'index.js', target: '../outside/index.js' }],
+  ['a symlink into the Claude Code hooks', { path: 'index.js', target: '.claude/hooks/index.js' }],
+  ['a symlink to a file that is not code', { path: 'index.js', target: 'notes.md' }],
+];
+
+for (const [name, { path, target }] of skippedLinks) {
+  test(`skips ${name}`, (t) => {
+    const project = makeProject(t);
+    write(join(project.root, target));
+    assertSkipped(project, edit(project, link(project, path, target)));
+  });
+}
+
+test('skips a file reached through a symlinked directory outside the project', (t) => {
+  const project = makeProject(t);
+  write(join(project.base, 'outside', 'index.js'));
+  const directory = link(project, 'linked', '../outside');
+  assertSkipped(project, edit(project, join(directory, 'index.js')));
+});
+
+test('lints the target of a symlink that stays inside the project', (t) => {
+  const project = makeProject(t);
+  const file = join(project.root, 'src', 'index.js');
+  write(file);
+  assertLinted(project, edit(project, link(project, 'alias', 'src/index.js')), { file, cwd: project.root });
+});
+
+test('lints a file when the project directory is itself a symlink', (t) => {
+  const project = makeProject(t);
+  const file = join(project.root, 'index.js');
+  write(file);
+  const alias = join(project.base, 'alias');
+  symlinkSync(project.root, alias);
+  const result = edit(project, join(alias, 'index.js'), { env: { CLAUDE_PROJECT_DIR: alias } });
+  assertLinted(project, result, { file, cwd: project.root });
+});
+
+function assertUnresolved(project, result, code) {
+  assert.equal(result.status, FAILED);
+  assert.match(result.stderr, new RegExp(`^lint hook: could not resolve .*${code}.*not linted`));
+  assert.deepEqual(eslintRuns(project), []);
+}
+
+test('fails on a file that does not exist', (t) => {
+  const project = makeProject(t);
+  assertUnresolved(project, edit(project, 'missing.js'), 'ENOENT');
+});
+
+test('fails on a dangling symlink', (t) => {
+  const project = makeProject(t);
+  assertUnresolved(project, edit(project, link(project, 'index.js', 'missing.js')), 'ENOENT');
+});
+
+test('fails on a symlink loop', (t) => {
+  const project = makeProject(t);
+  assertUnresolved(project, edit(project, link(project, 'loop.js', 'loop.js')), 'ELOOP');
+});
+
+test('fails when the project directory does not exist', (t) => {
+  const project = makeProject(t);
+  const env = { CLAUDE_PROJECT_DIR: join(project.base, 'missing') };
+  assertUnresolved(project, edit(project, 'index.js', { env }), 'ENOENT');
 });

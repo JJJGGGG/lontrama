@@ -73,7 +73,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - The signing-key deny rules (`**/*.pem` and the rest) cover only the repo, because Claude Code asks before reading outside the project and `~/.aws` and `~/.ssh` are denied.
     - The reviewer agents' read-only command list is an instruction only, because the agent `tools:` frontmatter can't restrict Bash commands.
     - Skipping `eslint.config.*` and `.claude/hooks/` in the lint hook only delays their execution: the next lint runs an edited ESLint config, and an edited hook runs on its next matching tool call, so review changes to these files before continuing.
-    - The lint hook still lints a symlink inside the project that points outside it.
+    - The lint hook doesn't detect hard links to files outside the project; they can't be created by accident and the agent has no reason to make one (accepted by the user).
     - The libsodium import ban in lint covers static imports and dynamic `import('...')` with a literal name, in `.ts` and `.tsx` files; a non-literal `import(name)`, `import x = require(...)` and plain `.js`, `.mjs` and `.cjs` files are left to code review and the `security-reviewer` agent (accepted by Claude, not yet by the user).
 
 - **Decision:** On a device, `wipe` stays a JavaScript `fill(0)` (`packages/crypto/src/sodium.native.ts`), and `react-native-libsodium` is not patched; decided by the user.
