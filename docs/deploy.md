@@ -179,7 +179,7 @@ By scenario. The first two include the fixed costs; the two worst cases come on 
 |---|---|---|
 | Paused | no traffic | 1 |
 | Light beta | database awake 2 hours a day at 0.5 ACU (0.12 per ACU-hour) | 5 |
-| Worst case: external abuse | 3 requests/s all month on `GET /health`: API Gateway and Lambda (10; the comment on the throttle rounds it up to 12) and logs (3). It can't wake Aurora | **13** |
-| Worst case: a bug of ours | Aurora awake all month at 1 ACU. The Aurora alarm in the budget card catches it | **88** |
+| Worst case: external abuse | 3 requests/s all month on `GET /health`: API Gateway and Lambda (10; the comment on the throttle rounds it up to 12) and logs (3). It can't wake Aurora, and the request-count alarm in the Jira card "Set up AWS budget alerts and cost kill switches" stops it much earlier | **13** |
+| Worst case: a bug of ours | Aurora awake all month at 1 ACU. The Aurora alarm in the same card catches it | **88** |
 
 Both at once, with the fixed costs, would be about 102. A database that stays awake is far above the 20 USD budget, which is what the alarms and kill switches of the budget card are for; this stack creates none of them.
