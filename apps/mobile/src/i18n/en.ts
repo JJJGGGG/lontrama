@@ -18,12 +18,6 @@ export const en: Messages = {
       contract: 'The server answered something unexpected.',
     },
   },
-  selfCheck: {
-    title: 'Encryption self-check',
-    running: 'Checking…',
-    ok: 'ok',
-    failed: 'Error',
-  },
   config: {
     title: 'Incorrect configuration',
     hint: 'Check EXPO_PUBLIC_API_URL in the root .env file and restart Metro.',

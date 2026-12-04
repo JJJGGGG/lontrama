@@ -16,12 +16,6 @@ export const es = {
       contract: 'El servidor respondió algo inesperado.',
     },
   },
-  selfCheck: {
-    title: 'Autocomprobación de cifrado',
-    running: 'Comprobando…',
-    ok: 'ok',
-    failed: 'Error',
-  },
   config: {
     title: 'Configuración incorrecta',
     hint: 'Revisa EXPO_PUBLIC_API_URL en el archivo .env de la raíz y reinicia Metro.',
