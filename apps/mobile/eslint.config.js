@@ -30,22 +30,10 @@ const fromComponents = (...files) => `^((\\.\\./)+|@/features/[^/]+/)(${files.jo
 const ban = (group, message) => ({ group, message });
 const banRegex = (regex, message) => ({ regex, message });
 
-// Only packages/crypto imports libsodium (.claude/rules/security.md). Flat config replaces a rule's
-// options per file instead of merging them, so `restrict` repeats this ban in every block.
-const LIBSODIUM_MESSAGE = 'Only packages/crypto may import libsodium; call @lontrama/crypto instead.';
-const libsodiumBan = ban(['libsodium*', 'react-native-libsodium'], LIBSODIUM_MESSAGE);
-// no-restricted-imports does not see dynamic import().
-const dynamicLibsodiumImportBan = {
-  selector: 'ImportExpression[source.value=/libsodium/]',
-  message: LIBSODIUM_MESSAGE,
-};
-// Tests turn no-require-imports off, so a require() call needs its own ban.
-const requireLibsodiumBan = {
-  selector: "CallExpression[callee.name='require'][arguments.0.value=/libsodium/]",
-  message: LIBSODIUM_MESSAGE,
-};
+// Flat config replaces a rule's options per file instead of merging them, so every block lists all
+// its patterns.
 const restrict = (...patterns) => ({
-  'no-restricted-imports': ['error', { patterns: [libsodiumBan, ...patterns] }],
+  'no-restricted-imports': ['error', { patterns }],
 });
 
 const API_ONLY_IN_REPOSITORY = 'Only repository.ts imports api/.';
@@ -75,9 +63,8 @@ const variantReadBan = {
   selector: "Identifier[name='BUILD_VARIANT'], Literal[value='BUILD_VARIANT']",
   message: 'src/ never reads BUILD_VARIANT; variant behavior lives in variants/.',
 };
-// Flat config replaces no-restricted-syntax per file, so every block repeats the libsodium bans.
 const restrictSyntax = (...selectors) => ({
-  'no-restricted-syntax': ['error', dynamicLibsodiumImportBan, requireLibsodiumBan, ...selectors],
+  'no-restricted-syntax': ['error', ...selectors],
 });
 
 // Folders by type. First match wins, so specific paths come first.
@@ -126,12 +113,6 @@ module.exports = defineConfig([
   expoConfig,
   {
     ignores: ['dist/*', 'android/*', 'ios/*', '.expo/*'],
-  },
-
-  // No libsodium outside packages/crypto, wherever no block below sets its own patterns
-  {
-    files: ['**/*.{ts,tsx}'],
-    rules: { ...restrict(), ...restrictSyntax() },
   },
 
   // Size and complexity: strict for logic (complexity 8, 40 lines per function)

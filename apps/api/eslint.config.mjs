@@ -4,11 +4,11 @@
 // Flat config replaces a rule's options per file block, so every block lists all its patterns.
 import { defineConfig } from 'eslint/config';
 import boundaries from 'eslint-plugin-boundaries';
-import base, { dynamicLibsodiumImportBan, libsodiumBan } from '../../eslint.config.base.mjs';
+import base from '../../eslint.config.base.mjs';
 
 const ban = (group, message) => ({ group, message });
 const restrict = (...patterns) => ({
-  'no-restricted-imports': ['error', { patterns: [libsodiumBan, ...patterns] }],
+  'no-restricted-imports': ['error', { patterns }],
 });
 // Type-only imports pass, so a service can name its repository interface.
 const restrictValues = (...patterns) => ({
@@ -90,8 +90,7 @@ export default defineConfig(
       // A file outside every element and file descriptor is outside the architecture.
       'boundaries/no-unknown-files': 'error',
       ...restrict(noDriver, noLambda),
-      // Flat config replaces the base entry, so the libsodium selector is repeated.
-      'no-restricted-syntax': ['error', dynamicLibsodiumImportBan, NEEDS_INJECT],
+      'no-restricted-syntax': ['error', NEEDS_INJECT],
     },
   },
 

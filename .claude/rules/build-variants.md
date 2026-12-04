@@ -10,7 +10,7 @@ How to run, build and add one is in `docs/build-variants.md`. Choices marked "(m
 - **Decision:** New dev-only code, and implementations swapped in to test something, go behind a build variant when they must not reach the release bundle.
   - **Why:** The code is left out by the bundler instead of by a condition in `src/`, and a release-like build can still include it.
   - **Implications:**
-    - `__DEV__` keeps its two current uses, through `isDevBuild`: the crypto self-check and the `http:` allowance (`mobile-architecture.md`).
+    - `__DEV__` keeps one current use, through `isDevBuild`: the `http:` allowance (`mobile-architecture.md`).
     - Behavior that users configure, or that differs between real environments, is not a variant: it is app state or an `EXPO_PUBLIC_*` setting (mine).
     - `src/` never reads `BUILD_VARIANT` and never imports `variants/` (mine).
 

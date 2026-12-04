@@ -6,7 +6,7 @@ const inApp = (file: string) => `/apps/mobile/${file}`;
 const seam = ['src/features/showcase/index.ts', 'src/features/showcase/variant-seam.ts'].map(inApp);
 const placeholder = inApp('src/features/showcase/components/showcase-placeholder.tsx');
 const library = '/node_modules/some-lib/apps/mobile/src/features/showcase/x.js';
-const workspacePackage = '/packages/crypto/src/features/showcase/x.ts';
+const workspacePackage = '/packages/contracts/src/features/showcase/x.ts';
 const marker = 'const id="__BUILD_VARIANT_DEVELOPMENT__"';
 
 const check = (variant: string, code: string[], sources: string[]) =>

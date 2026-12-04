@@ -1,39 +1,23 @@
 ---
 name: project-decisions
-description: Decisions that apply to the whole project (monorepo, encryption, crypto boundary, backend, hosting, auth, AI, analytics, infra, safety, license).
+description: Decisions that apply to the whole project (monorepo, encryption, backend, hosting, auth, AI, analytics, infra, safety, license).
 ---
 
 # Project decisions
 
-- **Decision:** The repo is a monorepo with npm workspaces: `apps/mobile` (Expo), `apps/api` (NestJS), `packages/crypto`, `packages/contracts` (zod) and `infra` (AWS CDK).
-  - **Why:** The app, the API and the infrastructure share types, contracts and crypto code, and change together.
+- **Decision:** The repo is a monorepo with npm workspaces: `apps/mobile` (Expo), `apps/api` (NestJS), `packages/contracts` (zod) and `infra` (AWS CDK).
+  - **Why:** The app, the API and the infrastructure share types and contracts, and change together.
   - **Implications:**
     - Request and response shapes live in `packages/contracts` and are shared by the app and the API.
 
-- **Decision:** Everything inside a group is end-to-end encrypted from the MVP: cards, threads, reactions, availability, dates and recommendations. The server stores only ciphertext for those.
-  - **Why:** Plans between couples and friends are private, and the privacy promise must hold from the first release, not be retrofitted.
+- **Decision:** End-to-end encryption is dropped, and group content will instead be encrypted server-side with a per-group KMS data key; decided by the user and Emilia.
+  - **Why:** Lontrama must be able to act on reports and court orders, so it can't be used to coordinate organized crime.
   - **Implications:**
-    - Private ideas outside a group, profiles and preferences use standard server-side encryption (RDS encryption at rest with KMS), so the server can read them.
+    - The server can read group content.
+    - The KMS encryption is separate work that is not designed or built yet (`docs/crypto.md`), covered by the Jira card "Per-group encryption with KMS".
+    - Private ideas outside a group, profiles and preferences use standard server-side encryption (RDS encryption at rest with KMS).
     - Friendships and group membership are visible to the server.
-    - The server can't validate encrypted content, so every rule about group content is enforced by the clients.
-
-- **Decision:** The server never holds group keys and never decrypts stored group content. The planning agent is the only exception, and it is transient: the subscriber's device decrypts and sends, per request, only the user's own data and content from group members who turned on the per-group switch "Allow the agent to use what I publish in this group" (off by default). Bedrock processes it; it is never stored or logged. The agent's output is a draft card that the user reviews, edits and sends, and the client encrypts it into the group.
-  - **Why:** A server that can decrypt is a backdoor; the agent needs plaintext, so it gets only what the user's device chooses to send, with the authors' consent, for one request.
-  - **Implications:**
-    - The agent never uses another member's preferences or budget.
-    - Agent requests and responses are excluded from logs, traces and analytics.
-    - Moderation relies on verifiable reports sent by a group member's device, metadata available under a court order, and account bans.
-
-- **Decision:** Account recovery restores server-side data; group keys are recovered by another member re-sharing them after confirming the new device (QR preferred). An optional recovery code ("Back up your groups" in settings) covers the case where every member loses their devices.
-  - **Why:** Private ideas, profile and preferences use server-side encryption, so the account alone restores them; group keys never reach the server, so they must come from a member's device or from the user's own backup.
-  - **Implications:**
-    - Without the recovery code, a group whose members all lose their devices loses its history.
-    - Key backup based on passkey PRF is to be researched; Expo support is unknown.
-
-- **Decision:** Only `packages/crypto` imports the crypto library (libsodium). No other code implements crypto primitives.
-  - **Why:** One small, reviewed place for crypto keeps mistakes contained and makes the library replaceable.
-  - **Implications:**
-    - The app and the API call `packages/crypto`'s functions; lint enforces the import boundary.
+    - Moderation stays: the service can act on reports and court orders, and ban accounts; how is decided later, and who can decrypt and how access is audited belong to the Jira card "Audited access to group content".
 
 - **Decision:** The backend is NestJS with feature modules (controller → service → repository → model), using Drizzle and Postgres. Only repository files touch the database.
   - **Why:** The same feature-first, one-direction layering as Zeogloo keeps each change inside one module and keeps services testable without a database.
@@ -58,6 +42,13 @@ description: Decisions that apply to the whole project (monorepo, encryption, cr
 
 - **Decision:** AI runs on Bedrock, behind a per-user daily quota in the backend.
   - **Why:** It stays inside the AWS account and budget, and the quota caps the cost per user.
+  - **Implications:**
+    - Whether the planning agent may use other members' preferences or budget is not decided; the user expects it to probably be a per-group setting, and notes that the product focus is shifting toward proactively helping people organize get-togethers.
+
+- **Decision:** Planning agent requests and responses may be stored and used in analytics, pending legal review under Ley 21.719 before any real user data is stored; needs explicit consent. (user)
+  - **Why:** The earlier ban was copied from another project and doesn't apply to this one.
+  - **Implications:**
+    - The limits on analytics events and logs still apply, so storing them is deliberate and never goes through logs, and analytics events still carry no plan content, places or times (Claude's reading).
 
 - **Decision:** Analytics are our own events through Firehose → S3 (Parquet) → Athena, and events never include plan content, places or times.
   - **Why:** Third-party analytics would send user data to outside companies; our own pipeline keeps it in our account and costs little.
@@ -67,10 +58,8 @@ description: Decisions that apply to the whole project (monorepo, encryption, cr
   - **Implications:**
     - `cdk deploy`, `cdk destroy` and any command that creates or deletes AWS resources run only with the user's explicit OK, after `cdk diff`.
 
-- **Decision:** Users must be 18 or older. There are no user-uploaded photos, no links in threads, and cards accept links only from an allowlist.
-  - **Why:** It shrinks the moderation and safety surface, which matters more because group content is end-to-end encrypted.
-  - **Implications:**
-    - The server can't see links inside encrypted content, so both clients enforce the rule: the sending client blocks non-allowlisted links in cards and any link in threads, and the receiving client renders them as plain, non-clickable text.
+- **Decision:** Users must be 18 or older, and there are no user-uploaded photos.
+  - **Why:** It shrinks the moderation and safety surface.
 
 - **Decision:** The code is licensed under the Functional Source License (FSL-1.1-ALv2), the repo is public from the start, and secrets are never in the repo.
   - **Why:** It shows the work publicly while keeping the option to monetize; each version becomes Apache 2.0 after two years.

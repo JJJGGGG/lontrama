@@ -1,8 +1,8 @@
 # Lontrama
 
-A mobile app where couples, and later groups of friends, save date ideas and turn them into plans. Everything inside a group is end-to-end encrypted; the server stores only ciphertext for it. A portfolio project, with monetization possible later.
+A mobile app where couples, and later groups of friends, save date ideas and turn them into plans. Group content will be encrypted server-side with a per-group KMS data key (planned). A portfolio project, with monetization possible later.
 
-Stack: npm workspaces monorepo. Expo (React Native) app, NestJS API with Drizzle and Postgres, libsodium in `packages/crypto`, zod contracts, and AWS serverless (Lambda, API Gateway, Aurora Serverless v2, Cognito, Bedrock) defined with AWS CDK in TypeScript. Node 24 (`.nvmrc`).
+Stack: npm workspaces monorepo. Expo (React Native) app, NestJS API with Drizzle and Postgres, zod contracts, and AWS serverless (Lambda, API Gateway, Aurora Serverless v2, Cognito, Bedrock) defined with AWS CDK in TypeScript. Node 24 (`.nvmrc`).
 
 ## Commands
 
@@ -18,13 +18,7 @@ A workspace adds its `lint`, `typecheck` and `test` scripts when it gets code. I
 
 ## Repository map
 
-Created in later steps:
-
-- `packages/crypto/`: the only code that imports libsodium.
 - `packages/contracts/`: zod schemas shared by the app and the API.
-
-Today:
-
 - `apps/mobile/`: the Expo app (SDK 58, expo-router). See `apps/mobile/CLAUDE.md`.
 - `apps/api/`: the NestJS API on Nest 12 (ES modules, tested with Vitest). Feature modules: controller → service → repository → model. See `apps/api/CLAUDE.md`.
 - `infra/`: the AWS CDK app, one stack per environment. See `.claude/rules/infra.md` and `docs/deploy.md`.
@@ -35,8 +29,7 @@ Today:
 
 ## Architecture
 
-- Group content is end-to-end encrypted; the server never holds group keys. The planning agent is the only, transient exception.
-- Only `packages/crypto` imports the crypto library; no other code implements crypto primitives.
+- Group content will be encrypted server-side with a per-group KMS data key; this is not built yet (`docs/crypto.md`).
 - In the API, only repository files touch the database, and only the db client file picks the driver.
 - The backend is portable: `main.ts` for a normal server, `lambda.ts` for Lambda, and no in-memory state between requests.
 
@@ -54,14 +47,14 @@ Not skippable, for every commit:
 - `npm run lint`, `npm run typecheck` and `npm test` pass, with no new warnings in files you touched.
 - Every code commit: run the `clean-code-reviewer` agent and fix what it reports.
 - Every commit that touches any of the following: run the `security-reviewer` agent and fix what it reports.
-  - `packages/crypto`
   - auth
   - group permissions (NestJS guards)
   - code that logs request data
   - environment variables
   - IAM in `infra/`
   - the planning agent
-  - the handling of links or user content
+  - group content encryption and KMS
+  - the handling of user content
   - Claude Code configuration: `.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.claude/rules/`
   - `.gitignore`, `.husky/` and the gitleaks config (`.gitleaks.toml`, `.gitleaksignore`)
 

@@ -42,9 +42,9 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Why:** Routes stay composition only, and their pieces can be tested without the router.
   - **Implications:** Other components live in their own files; `react/no-multi-comp` enforces the one-component part.
 
-- **Decision:** The dev-only crypto self-check is gated by `isDevBuild` (`src/config/build.ts`, the only place that reads `__DEV__`), and `src/` has no other dev flags (mine).
-  - **Why:** Metro removes `__DEV__` branches from release bundles, and the user approved leaving the self-check this way when build variants were added; new dev-only code uses a variant (`build-variants.md`).
-  - **Implications:** The self-check and the `http:` allowance in `src/config/env.ts` are its only uses. The self-check (`features/crypto-self-check`) shows `ok`, or the failing check's name and error class, never key material or plaintext; its fixed test values come from `@lontrama/crypto/self-check-fixtures`.
+- **Decision:** `isDevBuild` (`src/config/build.ts`, the only place that reads `__DEV__`) is the only dev flag in `src/` (mine).
+  - **Why:** Metro removes `__DEV__` branches from release bundles; new dev-only code uses a variant (`build-variants.md`).
+  - **Implications:** The `http:` allowance in `src/config/env.ts` is its only use.
 
 - **Decision:** The API base URL comes from `EXPO_PUBLIC_API_URL`, read from the repo's root `.env` by `metro.config.js` and validated with zod at startup in `src/config/env.ts`.
   - **Why:** The repo keeps one `.env`, and a wrong URL should fail at startup, not on the first request.
