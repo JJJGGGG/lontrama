@@ -11,4 +11,4 @@ paths:
   - **Why:** It is the SDK the project's other app already targets, and the project pins one version per dependency across repos.
   - **Implications:**
     - v58 may be newer than an agent's training data, so when an Expo API fails with a type or runtime error, the agent reads the matching page in https://docs.expo.dev/versions/v58.0.0/.
-    - Native modules (`react-native-libsodium`, `expo-secure-store`) mean Expo Go does not work; the app runs as a development build (`expo run:android`).
+    - The app runs as a development build (`expo run:android`, with `expo-dev-client`), not in Expo Go (Claude's wording; Expo Go was not re-tested after removing the other native module).

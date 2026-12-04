@@ -26,11 +26,11 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
 - **Decision:** `apps/api` runs on Nest 12 as an ES module package (`"type": "module"`) and uses Vitest instead of Jest; Nest 11 was rejected. (user)
   - **Why:** Nest 12 ships ES modules only and uses `import.meta`, so Jest in CommonJS mode can't load it; the user chose Vitest over Jest in ESM mode.
   - **Implications:**
-    - `packages/contracts` and `packages/crypto` stay on Jest for now; moving them to Vitest is a possible later cleanup.
+    - `packages/contracts` stays on Jest for now; moving it to Vitest is a possible later cleanup.
     - Vitest reads `experimentalDecorators` from `tsconfig.json`, and nestjs-pino is inlined in `vitest.config.ts` so each test app gets its own root logger.
 
 - **Decision:** The API is bundled by esbuild into `dist/main.mjs` (server) and `dist/lambda.mjs` (Lambda handler `lambda.handler`), as ES modules with no `node_modules` at runtime. (user)
-  - **Why:** `packages/contracts` and `packages/crypto` export TypeScript source, and Lambda wants one small bundle.
+  - **Why:** `packages/contracts` exports TypeScript source, and Lambda wants one small bundle.
   - **Implications:**
     - `test/bundle.smoke.test.ts`, part of `npm test`, bundles into a folder with no `node_modules` and runs the `.mjs` files in a clean environment with `--no-experimental-require-module`, as Lambda does (it disables `require(esm)`).
     - The optional Nest packages (`@nestjs/microservices`, `@nestjs/websockets` and the like) are external and unused.
@@ -84,7 +84,7 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
     - New variables go into `.env.example` with placeholder values and into `src/config/env.ts`.
 
 - **Decision:** Logs never carry request or response bodies, headers, query strings or error messages. pino serializers are an allowlist: request id, method, path without query, status, and for an error its class name only. (user)
-  - **Why:** The future agent endpoint receives plaintext, and any request data in a log is a leak.
+  - **Why:** Group content and agent requests reach the server in plaintext, and any request data in a log is a leak (this sentence reworded by Claude).
   - **Implications:**
     - A global exception filter answers every error with the `ErrorResponse` contract (a fixed message for the status, plus the request id) and logs only the class name and status of a 5xx. `redact` paths for authorization and cookies stay as a second layer (Claude).
     - Paths are logged with route parameters, so a route must never put a secret or plan content in its path.
@@ -94,7 +94,7 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Why:** Logs carry neither message nor stack, so a user's report can only be matched to them by this id.
   - **Implications:**
     - `errorResponseSchema` lives in `packages/contracts` (user).
-    - The generated id uses the Web Crypto `randomUUID`. It is a correlation id, not a key or a token, so it is outside the `packages/crypto` rule; it must never be used for tokens, sessions or anything security-relevant (Claude).
+    - The generated id uses the Web Crypto `randomUUID`. It is a correlation id, not a key or a token; it must never be used for tokens, sessions or anything security-relevant (Claude).
 
 - **Decision:** In Lambda a successful request is logged as "request completed". `completionMessage` (`src/common/logging.ts`) relabels it, judging by `res.headersSent`. (Claude)
   - **Why:** The Lambda adapter's synthetic request always reads as aborted to pino-http, so every successful request was logged as "request aborted". The user asked to suppress that line, but it is the only completion line (status, latency, request id), so suppressing it would remove every access log in Lambda.
