@@ -36,7 +36,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 
 ## Pre-release list
 
-- **Decision:** A limited database user for the app exists before beta 2, when other couples join. (user)
+- **Decision:** A limited database user for the app exists before beta 1, whose testers are real users. (user)
   - **Why:** Until then the app can alter or drop any table.
   - **Implications:**
     - It needs SQL run after a deploy and its own secret, and the function's role then reads that secret instead of the master one.
@@ -46,6 +46,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
   - **Implications:**
     - The work is in the Jira cards "Per-group encryption with KMS" and "Audited access to group content".
     - Storing real users' agent data also waits for the legal review and explicit consent in `project-decisions.md`.
+    - Beta 1 testers count as real users (user), so these conditions apply before beta 1 stores their group content or agent data.
 
 ## Accepted risks
 
