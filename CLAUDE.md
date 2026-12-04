@@ -53,6 +53,7 @@ Not skippable, for every commit:
   - environment variables
   - IAM in `infra/`
   - the planning agent
+  - group content encryption and KMS
   - the handling of user content
   - Claude Code configuration: `.claude/settings*.json`, `.claude/hooks/`, `.claude/agents/`, `.claude/rules/`
   - `.gitignore`, `.husky/` and the gitleaks config (`.gitleaks.toml`, `.gitleaksignore`)

@@ -22,7 +22,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 - **From decision:** Secrets are never in the repo (`project-decisions.md`).
   - **Implications:**
     - Secrets are kept out of Claude Code and the repo by four layers: the `PreToolUse` hook `.claude/hooks/block-env-files.mjs` (blocks file tools on any `.env*` file except `.env.example`), the deny rules in `.claude/settings.json` (env files, signing keys, `~/.aws`, `~/.ssh`), `.gitignore` (`.env` and `.env.*` except `.env.example`, signing keys, credentials files), the gitleaks pre-commit hook `.husky/pre-commit` with `.gitleaks.toml`.
-    - The pre-commit hook can be skipped with `--no-verify`, so a gitleaks job in CI and GitHub push protection (a proposed repository setting) are planned.
+    - The pre-commit hook can be skipped with `--no-verify`, so a gitleaks job in CI scans the full history; GitHub push protection is a proposed repository setting.
     - How to install gitleaks and what to do when a secret leaks are in `docs/security.md`.
     - The deny rules list env file names explicitly (`.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.staging`, `.env.test`). For file tools they are a second layer behind the hook; for Bash they are the only one, so a new env file name must be added to the Bash patterns.
     - The Read and Edit deny rules don't cover shell commands; the Bash deny patterns catch only the obvious cases (such as `cat .env`), so never read env files through the shell either.
@@ -40,6 +40,12 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
   - **Why:** Until then the app can alter or drop any table.
   - **Implications:**
     - It needs SQL run after a deploy and its own secret, and the function's role then reads that secret instead of the master one.
+
+- **Decision:** Per-group KMS encryption exists before real users' group content is stored, and stored planning agent data gets the same protection as group content. (user)
+  - **Why:** Until it exists, nothing gives that data the per-group protection the project promises (Claude's wording).
+  - **Implications:**
+    - The work is in the Jira cards "Per-group encryption with KMS" and "Audited access to group content".
+    - Storing real users' agent data also waits for the legal review and explicit consent in `project-decisions.md`.
 
 ## Accepted risks
 

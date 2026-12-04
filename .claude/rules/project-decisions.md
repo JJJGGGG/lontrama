@@ -14,10 +14,10 @@ description: Decisions that apply to the whole project (monorepo, encryption, ba
   - **Why:** Lontrama must be able to act on reports and court orders, so it can't be used to coordinate organized crime.
   - **Implications:**
     - The server can read group content.
-    - The KMS encryption is separate work that is not designed or built yet (`docs/crypto.md`).
+    - The KMS encryption is separate work that is not designed or built yet (`docs/crypto.md`), covered by the Jira card "Per-group encryption with KMS".
     - Private ideas outside a group, profiles and preferences use standard server-side encryption (RDS encryption at rest with KMS).
     - Friendships and group membership are visible to the server.
-    - Moderation stays: the service can act on reports and court orders, and ban accounts; how is decided later.
+    - Moderation stays: the service can act on reports and court orders, and ban accounts; how is decided later, and who can decrypt and how access is audited belong to the Jira card "Audited access to group content".
 
 - **Decision:** The backend is NestJS with feature modules (controller → service → repository → model), using Drizzle and Postgres. Only repository files touch the database.
   - **Why:** The same feature-first, one-direction layering as Zeogloo keeps each change inside one module and keeps services testable without a database.
@@ -43,9 +43,9 @@ description: Decisions that apply to the whole project (monorepo, encryption, ba
 - **Decision:** AI runs on Bedrock, behind a per-user daily quota in the backend.
   - **Why:** It stays inside the AWS account and budget, and the quota caps the cost per user.
   - **Implications:**
-    - Whether the planning agent may use other members' preferences or budget is not decided; the user expects it to probably be a per-group setting.
+    - Whether the planning agent may use other members' preferences or budget is not decided; the user expects it to probably be a per-group setting, and notes that the product focus is shifting toward proactively helping people organize get-togethers.
 
-- **Decision:** Planning agent requests and responses may be stored and used in analytics. (user)
+- **Decision:** Planning agent requests and responses may be stored and used in analytics, pending legal review under Ley 21.719 before any real user data is stored; needs explicit consent. (user)
   - **Why:** The earlier ban was copied from another project and doesn't apply to this one.
   - **Implications:**
     - The limits on analytics events and logs still apply, so storing them is deliberate and never goes through logs, and analytics events still carry no plan content, places or times (Claude's reading).
