@@ -21,7 +21,6 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/mobile/package.json apps/mobile/
 COPY packages/contracts/package.json packages/contracts/
-COPY packages/crypto/package.json packages/crypto/
 COPY infra/package.json infra/
 RUN npm ci --ignore-scripts --workspace @lontrama/api
 
