@@ -48,6 +48,11 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - Storing real users' agent data also waits for the legal review and explicit consent in `project-decisions.md`.
     - Beta 1 testers count as real users (user), so these conditions apply before beta 1 stores their group content or agent data.
 
+- **Decision:** Audited access to group content exists before real users' group content is stored, beta 1 included. (Claude's plan wording, approved by the user)
+  - **Why:** The server can read that content, so access has to be accountable from the first real user (Claude's wording).
+  - **Implications:**
+    - Who can decrypt and how auditing works are not decided; they belong to the Jira card "Audited access to group content".
+
 ## Accepted risks
 
 - **Decision:** For now the API connects to Aurora as the master user, with the secret RDS manages and rotates. (user)
