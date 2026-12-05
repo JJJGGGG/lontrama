@@ -3,6 +3,9 @@ import type { Messages } from './es';
 // English UI copy. Typed as `Messages`, so a missing or extra key fails tsc.
 
 export const en: Messages = {
+  common: {
+    back: 'Back',
+  },
   home: {
     title: 'Lontrama',
   },

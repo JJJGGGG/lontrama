@@ -1,6 +1,9 @@
 // Spanish UI copy: the source. en.ts mirrors this shape, so a missing or extra key fails tsc.
 
 export const es = {
+  common: {
+    back: 'Volver',
+  },
   home: {
     title: 'Lontrama',
   },

@@ -5,7 +5,7 @@ A build variant swaps a few of the mobile app's files at bundle time, so that de
 | Variant | `BUILD_VARIANT` | What differs |
 | --- | --- | --- |
 | Production | unset or empty | Nothing is swapped; Metro's resolver is untouched. |
-| Development | `development` | The showcase seam renders a "DEVELOPMENT" label (a placeholder for the component showcase). |
+| Development | `development` | The showcase seam adds a button on the home screen that opens the component showcase (`lontrama://showcase`). |
 
 Any other value, `production` included, fails the build.
 
@@ -76,7 +76,9 @@ CI runs it in the `checks` job. It covers Android only (add iOS before an iOS re
 5. In `scripts/variant-swaps.js`, add the swap, and add the feature to `DEV_ONLY_FEATURES`.
 6. Run the release check.
 
-The showcase placeholder carries the marker (`BUILD_VARIANT_MARKER`, used as its `testID`). Whatever replaces it must keep a `__BUILD_VARIANT_DEVELOPMENT__` string in the development bundle.
+The showcase's home button carries the marker (`BUILD_VARIANT_MARKER`, used as a `testID`). Whatever replaces it must keep a `__BUILD_VARIANT_DEVELOPMENT__` string in the development bundle.
+
+The showcase's route, `src/app/showcase.tsx`, ships in production, where its seam renders nothing and only the back button shows. Its sample copy is in `src/features/showcase/sample-text.ts`, outside `src/i18n`, so it never ships.
 
 ### Swapping a platform adapter
 

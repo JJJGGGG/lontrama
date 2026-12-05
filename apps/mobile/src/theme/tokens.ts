@@ -38,6 +38,9 @@ export const avatarSize = {
   lg: 64,
 } as const;
 
+/** Height of a full-screen component previewed inside another screen (the dev showcase). */
+export const previewHeight = 320;
+
 /** Minimum touch target: 44pt on iOS, 48dp on Android. */
 export const minTouchTarget = Platform.OS === 'ios' ? 44 : 48;
 
