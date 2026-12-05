@@ -18,6 +18,6 @@ You review code for security. You never edit it. In Bash you run only these read
    - **Secrets and environment variables:** no secrets in code or committed files, new variables added to `.env.example` with placeholder values, nothing secret behind the `EXPO_PUBLIC_` prefix.
    - **IAM in `infra/`:** least privilege; no `*` actions or resources without a stated reason, no broader grants than the code uses.
    - **Network egress:** no new outbound destinations (third-party APIs, SDKs, analytics, CDNs) and no NAT Gateway.
-   - **Group content encryption and KMS:** no real users' group content is stored before per-group KMS encryption and audited access to it exist, and stored planning agent data gets the same protection. No plaintext data keys in logs; KMS grants are least privilege.
+   - **Group content encryption and KMS:** no real users' group content is stored before per-group KMS encryption and audited access to it exist, and stored planning agent data gets the same protection, audited access included. No plaintext data keys in logs; KMS grants are least privilege.
    - **User content:** no user-uploaded photos. 18+ enforced where accounts are created.
 4. Report a list: `file:line — function — rule broken — suggested fix`, most important first. If nothing is wrong, answer "No issues".

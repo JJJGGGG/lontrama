@@ -51,6 +51,7 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
 - **Decision:** Audited access to group content exists before real users' group content is stored, beta 1 included. (Claude's plan wording, approved by the user)
   - **Why:** The server can read that content, so access has to be accountable from the first real user (Claude's wording).
   - **Implications:**
+    - The audit requirement also covers stored planning agent data. (user)
     - Who can decrypt and how auditing works are not decided; they belong to the Jira card "Audited access to group content".
 
 ## Accepted risks
