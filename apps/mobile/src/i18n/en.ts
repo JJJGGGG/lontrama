@@ -18,6 +18,23 @@ export const en: Messages = {
       contract: 'The server answered something unexpected.',
     },
   },
+  category: {
+    food: 'Food',
+    outdoors: 'Outdoors',
+    culture: 'Culture',
+  },
+  price: {
+    free: { short: 'Free', spoken: 'Free' },
+    low: { short: '$', spoken: 'Low price' },
+    medium: { short: '$$', spoken: 'Medium price' },
+  },
+  wallCard: {
+    idea: 'Idea',
+    plan: 'Plan',
+    when: 'When',
+    where: 'Where',
+    participants: 'Going',
+  },
   config: {
     title: 'Incorrect configuration',
     hint: 'Check EXPO_PUBLIC_API_URL in the root .env file and restart Metro.',
