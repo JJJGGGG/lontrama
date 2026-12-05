@@ -14,7 +14,8 @@ const toneColor = (color: ColorRoles): Record<TextTone, string> => ({
   onInverse: color.text.onInverse,
 });
 
-type AppTextProps = TextProps & {
+// No dataDetectorType: text written by users never becomes a link or other detected data.
+type AppTextProps = Omit<TextProps, 'dataDetectorType'> & {
   variant?: TypeRole;
   tone?: TextTone;
   /** Caps font scaling for compact UI such as badges and chips. */
@@ -28,6 +29,7 @@ export function AppText({ variant = 'body', tone = 'primary', compact, style, ..
       maxFontSizeMultiplier={compact ? compactMaxFontScale : undefined}
       style={[type[variant], { color: toneColor(color)[tone] }, style]}
       {...rest}
+      dataDetectorType="none"
     />
   );
 }

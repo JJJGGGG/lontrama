@@ -2,6 +2,7 @@ import { type ColorRoles, colorSchemes } from './colors';
 import { type Elevation, elevationFor } from './tokens';
 
 export type { ColorRoles, ColorScheme } from './colors';
+export * from './icons';
 export * from './tokens';
 
 export type Tokens = { color: ColorRoles; elevation: Elevation };
