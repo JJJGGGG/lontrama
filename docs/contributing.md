@@ -3,7 +3,7 @@
 ## Branches
 
 - **`main`:** the integration branch. Every change reaches it through a pull request; nobody pushes to it directly.
-- **`release`:** stable code only. It moves forward when a version ships.
+- **`release`:** stable code only. It doesn't exist yet: it is created at the first release, and moves forward when a version ships.
 - **Feature branches:** branch from `main` and name the branch by the kind of change:
   - `feature/…`: new functionality.
   - `fix/…`: bug fixes.
@@ -20,11 +20,23 @@
 
 - **CI:** `.github/workflows/ci.yml` runs on every pull request to `main` and `release`, as one job named `checks`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --silent`, `npm run check:release -w @lontrama/mobile` (`docs/build-variants.md`), then a gitleaks scan of the full git history with `.gitleaks.toml`.
 - **CodeQL:** `.github/workflows/codeql.yml` analyzes JavaScript and TypeScript on every pull request to `main` and `release` and once a week. Its check is named `Analyze (javascript-typescript)`. GitHub's CodeQL default setup stays off, because it would conflict with this workflow.
-- **Required checks:** a pull request merges only when `checks` and `Analyze (javascript-typescript)` pass (branch protection on `main` and `release`, set by the repo owner by hand).
+- **Required checks:** a pull request merges only when `checks` and `Analyze (javascript-typescript)` pass (see "Branch protection").
 - **Dependabot:** `.github/dependabot.yml` opens weekly pull requests for npm (minor and patch updates grouped) and for GitHub Actions.
 - **Pre-commit hook:** husky (`.husky/pre-commit`) runs gitleaks on the staged changes and rejects commits in which gitleaks detects a secret. It needs the gitleaks binary; see `docs/security.md`.
 - **Pre-push hook:** husky (`.husky/pre-push`) runs `npm run lint`, `npm run typecheck` and `npm test` before every `git push`, the same checks CI runs. `npm install` sets it up.
 - **Bypassing the pre-push hook:** in an emergency, `git push --no-verify` skips it. CI still runs the same checks on the pull request, so a broken push still can't merge. Never bypass the pre-commit hook to get past a gitleaks finding; see `docs/security.md`.
+
+## Branch protection
+
+One GitHub ruleset covers `main` and `release`; the repo owner changes it by hand. It already names `release`, so it applies as soon as that branch is created.
+
+- A pull request is required, with 0 approvals.
+- The `checks` and `Analyze (javascript-typescript)` checks are required.
+- The branch must be up to date with its base before merging.
+- Force pushes and branch deletion are blocked.
+- Nobody can bypass these rules.
+- Merge commits, squash and rebase are all allowed.
+- GitHub's "extra approval for unattributed changes" option is on.
 
 ## Bumping gitleaks in CI
 
