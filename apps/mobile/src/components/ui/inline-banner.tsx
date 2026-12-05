@@ -1,9 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { iconSize, radius, space, statusIcons, useTokens } from '@/theme';
 import { AppText } from './app-text';
 import { Button } from './button';
+import { useAnnouncement } from './use-announcement';
 
 export type BannerTone = keyof typeof statusIcons;
 
@@ -17,10 +17,7 @@ export function InlineBanner({ tone, message, action }: InlineBannerProps) {
   const { color } = useTokens();
   const status = color.status[tone];
 
-  // accessibilityLiveRegion is Android only, so iOS needs an explicit announcement.
-  useEffect(() => {
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
-  }, [message]);
+  useAnnouncement(message);
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.base, { backgroundColor: status.surface }]}>
