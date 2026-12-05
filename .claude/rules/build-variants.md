@@ -35,4 +35,4 @@ How to run, build and add one is in `docs/build-variants.md`. Choices marked "(m
 
 - **From decision:** All UI copy goes through i18n (`ui/ui-copy.md`).
   - **Implications:**
-    - Labels that only a variant build shows, such as "DEVELOPMENT", are not translated (mine).
+    - Labels that only a variant build shows, such as the showcase's sample copy, are not translated (mine).

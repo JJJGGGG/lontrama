@@ -38,3 +38,39 @@ variants/        build variant replacements, swapped in at bundle time
 scripts/         build variant resolver, swap table and release check
 __tests__/       screen-level flow tests
 ```
+
+## Tokens and components
+
+Rules: `.claude/rules/ui/`. To see every component on a phone, run `npm run start:dev` and tap the showcase button on the home screen, or open `lontrama://showcase`.
+
+- Take colors and elevation from `useTokens()`, and everything else (`space`, `radius`, `type`, `borderWidth`, `iconSize`, `avatarSize`, `minTouchTarget`) from `@/theme`:
+
+  ```tsx
+  const { color } = useTokens();
+  return <View style={[styles.box, { backgroundColor: color.surface.default }]} />;
+  // in StyleSheet.create: box: { padding: space[4], borderRadius: radius.md }
+  ```
+
+- Build screens from `src/components/ui/`. Text goes through `AppText` (`variant` for the type role, `tone` for the color) and inputs through `TextField`.
+- A new shared component gets a test next to it and a section in `src/features/showcase/`.
+- Navigate with `router` or `href` and a literal path; links are banned (`.claude/rules/security.md`).
+
+## Changing the visual identity
+
+Edit token values only, in `src/theme/`:
+
+| File | What it sets |
+| --- | --- |
+| `colors.ts` | Every color, by role |
+| `tokens.ts` | Spacing, radii, borders, icon and avatar sizes, touch target, font family, type scale, elevation |
+| `icons.ts` | Category, status, plan, selection and avatar placeholder icons |
+
+Then run `npm test`, which fails if a pair listed in `theme/contrast.test.ts` falls below WCAG AA or if Paper keeps a default color, and look at the showcase.
+
+What token values don't cover:
+
+- A new layout means editing components.
+- A custom font needs its files, loading with `expo-font` before the first render, and its name in `fontFamily`. Android may need one family per weight. Navigation headers don't take the token yet; there are none today.
+- The splash background in `app.json` is its own hand-set color, which no token updates, and the app icon and splash image are separate files.
+- The avatar placeholder becomes the otter illustration in `components/ui/avatar.tsx`.
+- Dark mode: add a `dark` color set in `colors.ts`, pick it in `useTokens()` with `useColorScheme()`, and set `userInterfaceStyle` in `app.json` to `automatic`, which needs a native rebuild.

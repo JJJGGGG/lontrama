@@ -12,7 +12,9 @@ paths:
 
 - **Decision:** All UI copy, including accessibility labels, goes through `apps/mobile/src/i18n` with `useT()`, and is never hard-coded.
   - **Why:** The app is available in Spanish and English, and hard-coded strings can't be translated.
-  - **Implications:** `es.ts` is the source, and `en.ts` must have the same keys .
+  - **Implications:**
+    - `es.ts` is the source, and `en.ts` must have the same keys.
+    - The showcase's sample copy is the exception: it is in `src/features/showcase/sample-text.ts`, so it never ships. (user)
 - **Decision:** The UI uses icons, never emoji.
   - **Why:** Icons follow the design system's colors and sizes, while emoji render differently on each platform.
 - **Decision:** The configuration error screen shows the fixed English `reason` from `src/config/env.ts` untranslated, under a translated title and hint (mine).

@@ -13,7 +13,9 @@ paths:
 - **Decision:** The app meets WCAG 2.2 AA.
   - **Why:** The app must be usable by people with visual, motor or hearing impairments, and AA is the widely accepted standard.
   - **Implications:**
-    - Text has a contrast of at least 4.5:1 and UI boundaries at least 3:1, so every new color pair is checked before it is used.
+    - Text has a contrast of at least 4.5:1 and UI boundaries at least 3:1, so every new color pair is added to `src/theme/contrast.test.ts` before it is used.
+    - `accessibilityLiveRegion` works only on Android, so shared components that show a status message (`InlineBanner`, `Loading`, `ErrorState` and a `TextField` error) also call `useAnnouncement` for iOS; a loading `Button` only marks itself busy.
+    - Paper's `TextInput` and `HelperText` cap text scaling by default, so the cap is removed or the component is not used.
     - Every pressable element has an `accessibilityLabel` and a role.
     - Text scales with the system font size.
     - State changes (such as loading, success or errors) are announced to screen readers.
