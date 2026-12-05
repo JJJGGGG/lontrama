@@ -11,10 +11,10 @@ Run from the root:
 - `npm install`: install every workspace and set up the husky pre-push hook.
 - `npm run lint`: lint root-level files, then every workspace that has a `lint` script.
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
-- `npm test`: run the tests of every workspace that has a `test` script.
+- `npm test`: run the Claude Code hook tests, then the tests of every workspace that has a `test` script.
 - `npm run synth -w @lontrama/infra`: synthesize the CDK stack offline, with cdk-nag. `diff`, `deploy` and `destroy` talk to AWS (`docs/deploy.md`).
 
-A workspace adds its `lint`, `typecheck` and `test` scripts when it gets code. It extends `tsconfig.base.json` and `eslint.config.base.mjs`.
+A new workspace has `lint`, `typecheck` and `test` scripts and extends `tsconfig.base.json` and `eslint.config.base.mjs`.
 
 ## Repository map
 
@@ -23,9 +23,10 @@ A workspace adds its `lint`, `typecheck` and `test` scripts when it gets code. I
 - `apps/api/`: the NestJS API on Nest 12 (ES modules, tested with Vitest). Feature modules: controller → service → repository → model. See `apps/api/CLAUDE.md`.
 - `infra/`: the AWS CDK app, one stack per environment. See `.claude/rules/infra.md` and `docs/deploy.md`.
 - `docs/`: longer documentation (contributing, deploying, design rationale, plans).
+- `ROADMAP.md`: what's planned.
 - `.claude/rules/`: project decisions, code style and security rules.
 - `.claude/agents/`: the reviewer agents.
-- `.claude/hooks/`: the lint hook that runs after every edit.
+- `.claude/hooks/`: the lint hook that runs after every edit, and the hook that blocks file tools on env files.
 
 ## Architecture
 
@@ -67,7 +68,7 @@ Not skippable, for every commit:
 ## Working rules
 
 - Plan first: read what you need, then show me a short plan (files to create or change, commands to run) and wait for my OK before writing anything.
-- Work in small steps, one concern per commit, on a branch `chore/<step-name>` created from main. Never push to main or release, never change GitHub repository settings (propose them instead), never run `git push --force`.
+- Work in small steps, one concern per commit, on a `feature/`, `fix/`, `docs/` or `chore/` branch created from main (a hotfix from release), as in `docs/contributing.md`. Never push to main or release, never change GitHub repository settings (propose them instead), never run `git push --force`.
 - Never read, print or edit `.env` files or anything with real secrets. Use `.env.example` with placeholder values.
 - Ask me before adding any dependency that this prompt doesn't name, and before changing a public interface.
 - If the same check fails 3 times in a row with the same error, stop and report what you tried. Don't loop.

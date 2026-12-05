@@ -10,14 +10,21 @@ description: Decisions that apply to the whole project (monorepo, encryption, ba
   - **Implications:**
     - Request and response shapes live in `packages/contracts` and are shared by the app and the API.
 
-- **Decision:** End-to-end encryption is dropped, and group content will instead be encrypted server-side with a per-group KMS data key; decided by the user and Emilia.
+- **Decision:** End-to-end encryption is dropped, and group content will instead be encrypted server-side with a per-group KMS data key; decided by the user.
   - **Why:** Lontrama must be able to act on reports and court orders, so it can't be used to coordinate organized crime.
   - **Implications:**
     - The server can read group content.
     - The KMS encryption is separate work that is not designed or built yet (`docs/crypto.md`), covered by the Jira card "Per-group encryption with KMS".
     - Private ideas outside a group, profiles and preferences use standard server-side encryption (RDS encryption at rest with KMS).
     - Friendships and group membership are visible to the server.
-    - Moderation stays: the service can act on reports and court orders, and ban accounts; how is decided later, and who can decrypt and how access is audited belong to the Jira card "Audited access to group content".
+    - Moderation stays: the service can act on reports and court orders, and ban accounts; how is decided later.
+
+- **Decision:** Access to group content will be audited. (user)
+  - **Why:** The server can read group content, so each access has to be accountable (Claude's wording).
+  - **Implications:**
+    - It is not designed or built yet.
+    - Who can decrypt and how auditing works are not decided; they belong to the Jira card "Audited access to group content".
+    - Proposed, not decided, for that card: a moderation role with MFA, used only for verifiable reports or court orders, that sees only the reported content, with every access logged and access limited to designated moderators.
 
 - **Decision:** The backend is NestJS with feature modules (controller → service → repository → model), using Drizzle and Postgres. Only repository files touch the database.
   - **Why:** The same feature-first, one-direction layering as Zeogloo keeps each change inside one module and keeps services testable without a database.
