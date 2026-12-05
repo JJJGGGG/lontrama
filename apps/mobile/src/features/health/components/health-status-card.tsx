@@ -2,16 +2,17 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n';
-import { color, radius, space } from '@/theme';
+import { borderWidth, radius, space, useTokens } from '@/theme';
 import { useHealth } from '../hooks';
 import { HealthUnavailableError } from '../model';
 
 export function HealthStatusCard() {
   const t = useT();
   const { data, error, isPending, refetch } = useHealth();
+  const { color } = useTokens();
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: color.surface.default, borderColor: color.border.subtle }]}>
       <AppText variant="heading" accessibilityRole="header">
         {t.health.title}
       </AppText>
@@ -41,9 +42,7 @@ const styles = StyleSheet.create({
     gap: space[2],
     padding: space[4],
     borderRadius: radius.md,
-    backgroundColor: color.surface.default,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.border.subtle,
+    borderWidth: borderWidth.hairline,
   },
   status: { gap: space[1] },
 });

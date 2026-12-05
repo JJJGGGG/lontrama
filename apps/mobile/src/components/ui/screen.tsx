@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, space } from '@/theme';
+import { space, useTokens } from '@/theme';
 
 type ScreenProps = {
   children: ReactNode;
@@ -11,6 +11,8 @@ type ScreenProps = {
 
 export function Screen({ children, scroll, style }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const { color } = useTokens();
+  const root = [styles.root, { backgroundColor: color.background.canvas }];
   const inner = [
     styles.padded,
     { paddingTop: insets.top + space[4], paddingBottom: insets.bottom + space[4] },
@@ -18,15 +20,15 @@ export function Screen({ children, scroll, style }: ScreenProps) {
   ];
   if (scroll) {
     return (
-      <ScrollView style={styles.root} contentContainerStyle={inner}>
+      <ScrollView style={root} contentContainerStyle={inner}>
         {children}
       </ScrollView>
     );
   }
-  return <View style={[styles.root, ...inner]}>{children}</View>;
+  return <View style={[...root, ...inner]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.background.canvas },
+  root: { flex: 1 },
   padded: { paddingHorizontal: space[4], gap: space[4] },
 });
