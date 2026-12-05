@@ -3,6 +3,7 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const boundaries = require('eslint-plugin-boundaries');
+const { EXTERNAL_LINKS_WRAPPER, linkingBans, tokenBans } = require('./scripts/lint-bans');
 const { SWAPS } = require('./scripts/variant-swaps');
 
 // Import patterns for no-restricted-imports, each in relative and `@/` alias form.
@@ -30,10 +31,12 @@ const fromComponents = (...files) => `^((\\.\\./)+|@/features/[^/]+/)(${files.jo
 const ban = (group, message) => ({ group, message });
 const banRegex = (regex, message) => ({ regex, message });
 
+const themeColors = ban(['**/theme/colors', '@/theme/colors'], 'Read colors through useTokens() from @/theme.');
+
 // Flat config replaces a rule's options per file instead of merging them, so every block lists all
 // its patterns.
 const restrict = (...patterns) => ({
-  'no-restricted-imports': ['error', { patterns }],
+  'no-restricted-imports': ['error', { patterns: [themeColors, ...patterns] }],
 });
 
 const API_ONLY_IN_REPOSITORY = 'Only repository.ts imports api/.';
@@ -256,14 +259,28 @@ module.exports = defineConfig([
         'error',
         { basePath: __dirname, zones: [{ target: './src', from: './variants', message: 'src/ never imports a variant.' }] },
       ],
-      ...restrictSyntax(variantReadBan),
+      ...restrictSyntax(variantReadBan, ...linkingBans),
     },
+  },
+  // Components never hold literal style values; they live in src/theme/
+  {
+    files: ['src/**/*.tsx'],
+    rules: restrictSyntax(variantReadBan, ...linkingBans, ...tokenBans),
+  },
+  {
+    files: [EXTERNAL_LINKS_WRAPPER],
+    rules: restrictSyntax(variantReadBan),
+  },
+  {
+    // Tests state expected values and spy on Linking
+    files: ['src/**/*.test.{ts,tsx}'],
+    rules: restrictSyntax(variantReadBan),
   },
   {
     files: ['src/features/*/variant-seam.ts'],
     rules: {
       ...typeImportsOnly('.', SEAM_TYPES_ONLY),
-      ...restrictSyntax(variantReadBan, { selector: DYNAMIC_IMPORT, message: SEAM_TYPES_ONLY }),
+      ...restrictSyntax(variantReadBan, { selector: DYNAMIC_IMPORT, message: SEAM_TYPES_ONLY }, ...linkingBans, ...tokenBans),
     },
   },
   {
@@ -274,7 +291,11 @@ module.exports = defineConfig([
     // The import rule above sees only static imports
     files: ['variants/**/*.{ts,tsx}'],
     ignores: tests,
-    rules: restrictSyntax({ selector: DYNAMIC_IMPORT, message: 'Variants use static imports only, so lint can check them.' }),
+    rules: restrictSyntax(
+      { selector: DYNAMIC_IMPORT, message: 'Variants use static imports only, so lint can check them.' },
+      ...tokenBans,
+      ...linkingBans,
+    ),
   },
   ...swappedFeatures.map((name) => ({
     files: [`variants/*/features/${name}/**/*.{ts,tsx}`],

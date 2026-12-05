@@ -1,6 +1,9 @@
 // Spanish UI copy: the source. en.ts mirrors this shape, so a missing or extra key fails tsc.
 
 export const es = {
+  common: {
+    back: 'Volver',
+  },
   home: {
     title: 'Lontrama',
   },
@@ -15,6 +18,23 @@ export const es = {
       server: 'El servidor respondió con un error.',
       contract: 'El servidor respondió algo inesperado.',
     },
+  },
+  category: {
+    food: 'Gastronomía',
+    outdoors: 'Aire libre',
+    culture: 'Cultura',
+  },
+  price: {
+    free: { short: 'Gratis', spoken: 'Gratis' },
+    low: { short: '$', spoken: 'Precio bajo' },
+    medium: { short: '$$', spoken: 'Precio medio' },
+  },
+  wallCard: {
+    idea: 'Idea',
+    plan: 'Plan',
+    when: 'Cuándo',
+    where: 'Dónde',
+    participants: 'Participan',
   },
   config: {
     title: 'Configuración incorrecta',

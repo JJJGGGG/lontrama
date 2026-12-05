@@ -4,7 +4,7 @@ const devOnlyFeatures = ['showcase'];
 const replacement = 'variants/development/features/showcase/variant-seam.ts';
 const inApp = (file: string) => `/apps/mobile/${file}`;
 const seam = ['src/features/showcase/index.ts', 'src/features/showcase/variant-seam.ts'].map(inApp);
-const placeholder = inApp('src/features/showcase/components/showcase-placeholder.tsx');
+const entry = inApp('src/features/showcase/components/showcase-entry.tsx');
 const library = '/node_modules/some-lib/apps/mobile/src/features/showcase/x.js';
 const workspacePackage = '/packages/contracts/src/features/showcase/x.ts';
 const marker = 'const id="__BUILD_VARIANT_DEVELOPMENT__"';
@@ -32,7 +32,7 @@ describe('production bundle', () => {
     expect(check('', [marker], seam)).toEqual(['production: a build variant marker is in the bundle.']);
   });
 
-  it.each([placeholder, inApp(replacement)])('fails when %s is in it, even without a marker', (leak) => {
+  it.each([entry, inApp(replacement)])('fails when %s is in it, even without a marker', (leak) => {
     expect(check('', ['clean'], [...seam, leak])).toEqual([expect.stringContaining('is in the bundle')]);
   });
 
@@ -50,7 +50,7 @@ describe('production bundle', () => {
 
 describe('development bundle', () => {
   it('passes with the marker, the replacement and the dev-only code', () => {
-    expect(check('development', [marker], [seam[0]!, inApp(replacement), placeholder])).toEqual([]);
+    expect(check('development', [marker], [seam[0]!, inApp(replacement), entry])).toEqual([]);
   });
 
   it('fails when the swap did not happen', () => {

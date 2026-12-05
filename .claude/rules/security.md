@@ -19,6 +19,27 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - Account creation enforces the 18+ rule.
     - No code path accepts user-uploaded images.
 
+- **Decision:** Text written by users never becomes a link or other detected data. (user)
+  - **Why:** A tappable address, phone number or URL in someone else's text can lead a person somewhere harmful.
+  - **Implications:**
+    - `AppText` sets `dataDetectorType="none"` and `TextField` sets `dataDetectorTypes="none"`, and neither lets a caller change it.
+    - User text must be shown only through these or other components that detect nothing; review checks this, because nothing stops raw `Text` or a Paper component from showing it (mine).
+
+- **Decision:** A single wrapper module, `src/utils/external-links.ts`, is the only code allowed to open anything outside the app, including the browser for Cognito sign-in, which gets its own function for auth sessions; there is no second exception. (user)
+  - **Why:** One listed place can be reviewed, and user text still never becomes a link.
+  - **Implications:**
+    - The module doesn't exist yet; its path is listed in `apps/mobile/scripts/lint-bans.js` (the path was Claude's proposal).
+    - Future needs, such as opening an address in a maps app, go through it too.
+    - Its functions take specific inputs such as a place, never an arbitrary URL, and it doesn't re-export `Linking` (mine).
+    - Lint doesn't ban `expo-auth-session` yet, so the auth step adds that ban for code outside the wrapper when it writes the auth session function (mine).
+    - Elsewhere lint rejects `Linking`, `expo-linking`, `expo-web-browser` and turning data detection on (mine).
+
+- **Decision:** Navigation takes only literal app paths: lint requires a literal path starting with `/` in a JSX `href` attribute and in `router.push`, `navigate`, `replace`, `dismissTo` and `prefetch`, and rejects importing `useRouter` or renaming `router`; fine for now, and revisited when a dynamic route is needed. (user)
+  - **Why:** `expo-router` opens external URLs given as routes.
+  - **Implications:**
+    - The exact rules were Claude's proposal, accepted by the user.
+    - A dynamic route needs a reviewed change to these bans (mine).
+
 - **From decision:** Secrets are never in the repo (`project-decisions.md`).
   - **Implications:**
     - Secrets are kept out of Claude Code and the repo by four layers: the `PreToolUse` hook `.claude/hooks/block-env-files.mjs` (blocks file tools on any `.env*` file except `.env.example`), the deny rules in `.claude/settings.json` (env files, signing keys, `~/.aws`, `~/.ssh`), `.gitignore` (`.env` and `.env.*` except `.env.example`, signing keys, credentials files), the gitleaks pre-commit hook `.husky/pre-commit` with `.gitleaks.toml`.
@@ -75,3 +96,9 @@ Day-to-day rules that follow from the decisions in `project-decisions.md`. The `
     - Skipping `eslint.config.*` and `.claude/hooks/` in the lint hook only delays their execution: the next lint runs an edited ESLint config, and an edited hook runs on its next matching tool call, so review changes to these files before continuing.
     - The lint hook doesn't detect hard links to files outside the project; they can't be created by accident and the agent has no reason to make one (accepted by the user).
     - No test fails if `--no` is removed from the lint hook's `npx` call, because the tests force npm offline (accepted by the user).
+
+- **Decision:** The gaps in the lint bans on opening links are accepted as known risks. (user)
+  - **Why:** The bans catch accidents, not deliberate bypasses.
+  - **Implications:**
+    - Known gaps include `href` in spread props or an object, a namespace import or re-export of `expo-router`, React Native's `Share`, a renamed variable and a computed name.
+    - Review covers them.

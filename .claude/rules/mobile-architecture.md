@@ -65,7 +65,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
 ## Shared code
 - `src/api/`: the typed API client and its error classes.
 - `src/domain/`: shared kernel, pure and small. Every folder may import it.
-- `src/components/ui/`: design system, domain-free, and the app-shell components moved out of route files.
+- `src/components/ui/`: the design system and the app-shell components moved out of route files. It reads no data; it may use the types in `src/domain/`.
 - `src/hooks/`: app-wide providers (`QueryProvider`, `ApiClientProvider`) and `queryKeys.ts`.
 - `src/utils/`: platform adapters and their pure helpers.
 - `src/theme/`, `src/i18n/`, `src/config/`: tokens, copy, validated settings.

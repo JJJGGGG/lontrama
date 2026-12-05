@@ -7,17 +7,19 @@ import { loadEnv } from '@/config/env';
 import { ApiClientProvider } from '@/hooks/api-client';
 import { QueryProvider } from '@/hooks/QueryProvider';
 import { useT } from '@/i18n';
-import { navigationTheme } from '@/theme/navigation-theme';
-import { paperTheme } from '@/theme/paper-theme';
+import { useTokens } from '@/theme';
+import { navigationThemeFor } from '@/theme/navigation-theme';
+import { paperThemeFor } from '@/theme/paper-theme';
 
 export default function RootLayout() {
   const t = useT();
   const env = loadEnv();
+  const { color } = useTokens();
 
   return (
     <SafeAreaProvider>
-      <PaperProvider settings={{ icon: (props) => <MaterialCommunityIcons {...props} /> }} theme={paperTheme}>
-        <ThemeProvider value={navigationTheme}>
+      <PaperProvider settings={{ icon: (props) => <MaterialCommunityIcons {...props} /> }} theme={paperThemeFor(color)}>
+        <ThemeProvider value={navigationThemeFor(color)}>
           {env.ok ? (
             <QueryProvider>
               <ApiClientProvider baseUrl={env.env.apiUrl}>
