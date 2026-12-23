@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@aws-sdk/client-rds-data": "^3.1184.0",
+    "@aws-sdk/client-rds-data": "^3.1194.0",
     "@codegenie/serverless-express": "^5.0.0",
     "@lontrama/contracts": "*",
-    "@nestjs/common": "^12.6.3",
-    "@nestjs/core": "^12.6.3",
-    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/platform-express": "^12.7.3",
     "@nestjs/throttler": "^6.8.0",
     "drizzle-orm": "^0.45.4",
     "helmet": "^8.3.0",
@@ -22,8 +22,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "^12.6.3",
-    "@types/aws-lambda": "^8.10.164",
+    "@nestjs/testing": "^12.7.3",
+    "@types/aws-lambda": "^8.10.165",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
